@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hospital AI &amp; Digital Transformation — Requirements, Timeline &amp; Cost Plan</title>
+<style>
+  :root {
+    --bg: #faf8f2;
+    --surface: #ffffff;
+    --soft: #f2ede2;
+    --border: #ddd6c6;
+    --ink: #132018;
+    --muted: #4b5c52;
+    --clover: #1b5e46;
+    --clover-dark: #124030;
+    --clover-tint: #e6f2ec;
+    --gold: #c9972e;
+    --gold-tint: #fcf4df;
+    --warn-bg: #fff5f3;
+    --warn-border: #ebc7c1;
+    --warn-ink: #8f2d1e;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 18px 56px; }
+  .hero {
+    background: var(--surface); border: 1px solid var(--border);
+    border-top: 5px solid var(--clover); border-radius: var(--radius);
+    padding: 24px 26px; margin-bottom: 18px;
+    box-shadow: 0 2px 10px rgba(19, 32, 24, 0.04);
+  }
+  .hero-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: var(--clover-tint); color: var(--clover-dark);
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    padding: 5px 13px 5px 8px; border-radius: 999px;
+  }
+  .print-btn {
+    border: 1px solid var(--clover); background: var(--clover); color: #fff;
+    padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .print-btn:hover { background: var(--clover-dark); }
+  h1 { margin: 0 0 8px; font-size: clamp(22px, 3vw, 30px); line-height: 1.2; color: var(--ink); }
+  h2 { margin: 0 0 10px; font-size: 19px; color: var(--clover-dark); }
+  h3 { margin: 0 0 6px; font-size: 15px; color: var(--ink); }
+  .lead { margin: 0; font-size: 14.5px; color: var(--muted); max-width: 900px; }
+
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px;
+  }
+  @media (max-width: 820px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 500px) { .kpi-row { grid-template-columns: 1fr; } }
+  .kpi {
+    background: var(--soft); border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px;
+  }
+  .kpi .lbl { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+  .kpi .val { font-size: 20px; font-weight: 800; color: var(--clover-dark); margin: 3px 0 2px; }
+  .kpi .sub { font-size: 12px; color: var(--muted); }
+
+  .section {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 24px; margin-bottom: 18px; page-break-inside: avoid;
+    box-shadow: 0 2px 8px rgba(19, 32, 24, 0.03);
+  }
+  .callout {
+    background: var(--warn-bg); border: 1px solid var(--warn-border); border-left: 4px solid var(--warn-ink);
+    border-radius: 10px; padding: 12px 15px; font-size: 13.4px; color: var(--ink); margin-top: 12px;
+  }
+  .callout strong { color: var(--warn-ink); }
+  .tip {
+    background: var(--gold-tint); border: 1px solid #e7cf96; border-left: 4px solid var(--gold);
+    border-radius: 10px; padding: 12px 15px; font-size: 13.4px; margin-top: 12px;
+  }
+
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td {
+    text-align: left; vertical-align: top; padding: 10px 11px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--soft); color: var(--clover-dark); font-size: 11.5px;
+    text-transform: uppercase; letter-spacing: 0.03em; font-weight: 800;
+  }
+  tr:last-child td { border-bottom: none; }
+  .badge {
+    display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 8px;
+    border-radius: 999px; white-space: nowrap;
+  }
+  .b-ver { background: var(--clover-tint); color: var(--clover-dark); }
+  .b-est { background: var(--gold-tint); color: #7a5810; }
+  .b-tbd { background: var(--warn-bg); color: var(--warn-ink); }
+
+  .phase-strip {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 12px;
+  }
+  @media (max-width: 900px) { .phase-strip { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .phase-strip { grid-template-columns: 1fr; } }
+  .phase {
+    background: var(--soft); border: 1px solid var(--border); border-top: 4px solid var(--clover);
+    border-radius: 10px; padding: 11px 12px; font-size: 12.6px;
+  }
+  .phase .wk { font-size: 11px; font-weight: 800; color: var(--clover-dark); text-transform: uppercase; }
+  .phase strong { display: block; margin: 2px 0 4px; font-size: 13.5px; }
+
+  .tier-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px;
+  }
+  @media (max-width: 860px) { .tier-grid { grid-template-columns: 1fr; } }
+  .tier {
+    border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    background: var(--bg); display: flex; flex-direction: column; gap: 6px;
+  }
+  .tier.rec { background: var(--clover-tint); border: 2px solid var(--clover); }
+  .tier .tag { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--clover-dark); }
+  .tier .price { font-size: 21px; font-weight: 800; color: var(--ink); }
+  .tier ul { margin: 4px 0 0; padding-left: 17px; font-size: 12.6px; color: var(--muted); }
+  .tier li { margin-bottom: 3px; }
+
+  .check-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px;
+  }
+  @media (max-width: 720px) { .check-grid { grid-template-columns: 1fr; } }
+  .chk {
+    background: var(--soft); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 13px; font-size: 13px;
+  }
+  .chk strong { color: var(--clover-dark); }
+
+  footer {
+    text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px;
+  }
+  @media print {
+    body { background: #fff; }
+    .print-btn { display: none; }
+    .wrap { max-width: 100%; padding: 0; }
+    .hero, .section { box-shadow: none; margin-bottom: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <!-- Golden 5-petal clover SVG -->
+        <svg width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <g transform="translate(32,32)">
+            <ellipse cx="0" cy="-14" rx="9" ry="13" fill="#c9972e" transform="rotate(0)"/>
+            <ellipse cx="0" cy="-14" rx="9" ry="13" fill="#d9aa43" transform="rotate(72)"/>
+            <ellipse cx="0" cy="-14" rx="9" ry="13" fill="#c9972e" transform="rotate(144)"/>
+            <ellipse cx="0" cy="-14" rx="9" ry="13" fill="#d9aa43" transform="rotate(216)"/>
+            <ellipse cx="0" cy="-14" rx="9" ry="13" fill="#c9972e" transform="rotate(288)"/>
+            <circle cx="0" cy="0" r="6" fill="#1b5e46"/>
+          </g>
+        </svg>
+        <span>Hospital AI &amp; Digital Transformation &middot; Executive Plan</span>
+      </div>
+      <button class="print-btn" type="button" onclick="window.print()">Print / Save as PDF</button>
+    </div>
+    <h1>Requirements, Timeline &amp; Total Cost Plan (Use Cases 01–07)</h1>
+    <p class="lead">
+      A transparent breakdown separating <strong>software build time</strong> (fast once context &amp; real samples exist) from
+      <strong>hospital data access, testing, approvals, and adoption time</strong> &mdash; plus verified India AI plan pricing,
+      hardware requirements, and 12-month total cost scenarios.
+    </p>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="lbl">N=1 Demo Prototype</div>
+        <div class="val">0.5–1.5 days</div>
+        <div class="sub">1 clean case; excl. RBAC, QA &amp; rollout</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">All 7 UCs Hardening</div>
+        <div class="val">12–18 days</div>
+        <div class="sub">Focused build + 0B gates + RBAC</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Hospital Rollout</div>
+        <div class="val">8–16 weeks</div>
+        <div class="sub">Data, sign-offs &amp; staff adoption</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Year-1 Sovereign Stack</div>
+        <div class="val">₹4.46L–₹8.45L</div>
+        <div class="sub">Infra + AI + ops (excl. dev fee/GST)</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2>1. System &amp; AI Subscription Requirements (Build Phase vs. Live Runtime)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Specification / Plan</th><th>Cost (India, INR)</th><th>Basis &amp; DPDP Role</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Hospital Build / Host Node</strong></td>
+            <td>16–32 GB RAM, 512 GB–1 TB SSD, LAN server (or existing spare box)</td>
+            <td><strong>₹0</strong> (spare) or <strong>₹55k–₹1.10L</strong></td>
+            <td><span class="badge b-est">Estimate</span> Runs DB, deterministic rules, web UI &amp; audit logs on-prem</td>
+          </tr>
+          <tr>
+            <td><strong>Google AI Ultra (Requested ~₹20k Plan)</strong></td>
+            <td>20&times; Pro tier (base Ultra starts ₹6,500/mo; older launch headlines cited ₹24,500/mo)</td>
+            <td><strong>₹19,500 / mo</strong> <small>(build phase only)</small></td>
+            <td><span class="badge b-ver">Verified</span> Personal Google One plan for <strong>building &amp; synthetic testing</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Business / Org Alternative</strong></td>
+            <td>Gemini Team Standard (~₹21.6k/yr) / Enterprise Std (~₹31.2k/yr) / Plus (~₹52.8k/yr) + 18% GST</td>
+            <td><strong>₹1,800–₹4,400 / user / mo</strong> <small>(+18% GST)</small></td>
+            <td><span class="badge b-ver">Verified</span> Corporate billing/admin; verify India region before live PHI</td>
+          </tr>
+          <tr>
+            <td><strong>On-Prem Runtime AI GPU (Recommended)</strong></td>
+            <td>1&times; refurbished RTX 3090 (24 GB) + PSU/cooling upgrade</td>
+            <td><strong>₹55k–₹90k</strong> <small>(GPU ₹42k–₹66k)</small></td>
+            <td><span class="badge b-ver">Verified GPU</span> <span class="badge b-est">Est. PSU+cooling</span><br>100% PHI in LAN; <strong>₹0/token</strong>; 30–90d used warranty</td>
+          </tr>
+          <tr>
+            <td><strong>MRD Duplex Scanner (UC01)</strong></td>
+            <td>Ricoh/Fujitsu fi-8170 (70 ppm / 140 ipm, 10k sheets/day)</td>
+            <td><strong>₹55k–₹75k</strong> <small>(MRP up to ₹1.06L)</small></td>
+            <td><span class="badge b-ver">Verified</span> High-speed mixed paper + fragile case-sheet handling</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>Critical DPDP &amp; Resilience Notes:</strong> <strong>Google AI Ultra (₹19,500/mo)</strong> is a <em>personal Google One account plan</em> &mdash; well suited to <strong>build software, rules &amp; UIs on synthetic/de-ID data</strong>, but <strong>not</strong> an enterprise DPA/ZDR runtime endpoint for live patient PHI or corporate GST invoicing. Live PHI stays on-prem (<code>0B</code> rules = exact code, no AI guessing + local 24 GB GPU) or uses an approved enterprise DPA cloud region. <strong>Degraded-mode guarantee:</strong> if the GPU fails, deterministic billing, OPD leads, Patient 360 &amp; templates keep running on CPU &mdash; discharges never freeze.
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>2. Per-Use-Case Breakdown: Build Time vs. Hospital Workflow Time</h2>
+    <p class="lead" style="margin-bottom:8px;">
+      <strong>Honesty Rule:</strong> Build times assume <strong>complete Context &amp; sample data upfront</strong>. Without Context, rework cycles typically multiply calendar time by <strong>2&times;–4&times;</strong>.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Use Case</th>
+            <th>Context Required Before Day 1</th>
+            <th>Build: N=1<br><small>(You + AI)</small></th>
+            <th>Hardening: N=10<br><small>(You + AI)</small></th>
+            <th>Hospital Workflow Time<br><small>(Data &rarr; Testing &rarr; Approval &rarr; Training)</small></th>
+            <th>Rework Risk If Context Missing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>UC01</strong><br>MRD Digitalisation</td>
+            <td>Sample case sheet, retention/legal-hold policy, RBAC matrix, scanner spec, backlog page count</td>
+            <td>0.5–1 day</td>
+            <td>1.5–2 days</td>
+            <td><strong>2–3 wks</strong> SOP/pilot<br><small>+ 2–6 mo backlog scanning ops</small></td>
+            <td>Destroying originals early; wrong UHID tags; confusing scanning ops with coding time</td>
+          </tr>
+          <tr>
+            <td><strong>UC02</strong><br>Discharge Summary</td>
+            <td>10 de-ID cases (HIMS + redacted Rx + final signed summary), dept templates, sign-off chain</td>
+            <td>1–1.5 days</td>
+            <td>2–3 days</td>
+            <td><strong>3–5 wks</strong> clinical validation (10–30 cases) &amp; doctor sign-off</td>
+            <td>Undocumented dept templates; OCR errors on handwritten Rx; late mobile/voice asks</td>
+          </tr>
+          <tr>
+            <td><strong>UC03</strong><br>OPD Leads (Shivam + ProDoc)</td>
+            <td>1-wk exports/API from Shivam &amp; ProDoc, +14-day HIMS visits, SLA rules, consent/DND policy</td>
+            <td>0.5–1 day</td>
+            <td>1.5–2 days</td>
+            <td><strong>2–4 wks</strong> vendor export access &amp; coordinator adoption</td>
+            <td>Vendor blocking API; family phone merging distinct patients; double-calling</td>
+          </tr>
+          <tr>
+            <td><strong>UC04</strong><br>IPD&rarr;OP Post-Discharge Leads</td>
+            <td>Follow-up schema / 10 legacy summaries, CRM API, live HIMS status check, WA/SMS templates</td>
+            <td>0.5 day</td>
+            <td>1–1.5 days</td>
+            <td><strong>2–3 wks</strong> template approval &amp; safety-gate pilot</td>
+            <td>Messaging deceased/readmitted patients; unapproved WA templates; bad date parsing</td>
+          </tr>
+          <tr>
+            <td><strong>UC05</strong><br>Patient 360 (UHID)</td>
+            <td>Read-only HIMS/CRM/lab/pharmacy/billing schemas, role visibility matrix, merge/unmerge rules</td>
+            <td>1 day</td>
+            <td>2–3 days</td>
+            <td><strong>3–5 wks</strong> cross-dept QA &amp; security/RBAC sign-off</td>
+            <td>Front desk seeing restricted clinical notes; mother–newborn / family-phone merges</td>
+          </tr>
+          <tr>
+            <td><strong>UC06</strong><br>AI Ops Intelligence</td>
+            <td>Reconciled HIMS/CRM/billing feeds, 1–2 manual Excel ops reports, locked KPI formulas &amp; alerts</td>
+            <td>1 day</td>
+            <td>2–3 days</td>
+            <td><strong>3–6 wks</strong> <em>(runs last)</em> KPI parity audit &amp; threshold tuning</td>
+            <td>Conflicting KPI definitions; building dashboards over dirty source feeds</td>
+          </tr>
+          <tr>
+            <td><strong>UC07</strong><br>Discharge Billing<br><small>(6h / 1.5h &rarr; 10m)</small></td>
+            <td>2–5 de-ID insurance &amp; cash bills + HIMS/OT/pharmacy indents, package master, payer rules, 6h step log</td>
+            <td>0.5–1 day</td>
+            <td>2–3 days</td>
+            <td><strong>3–6 wks</strong> master cleansing, shadow billing &amp; TPA check</td>
+            <td>Discovering late that 4h of 6h is external TPA lag; duplicate codes; GST/co-pay gaps</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip">
+      <strong>Totals at a Glance:</strong> Active build across all 7 UCs is <strong>~5–7 working days (N=1)</strong> + <strong>~12–18 working days (N=10 hardening)</strong>. Hospital calendar rollout (parallelised approvals, data &amp; training) is <strong>~8–16 weeks</strong> &mdash; vs. <strong>5–9+ months</strong> if Context is incomplete.
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>3. Phased Rollout Calendar (Parallel Approvals + Build)</h2>
+    <div class="phase-strip">
+      <div class="phase"><span class="wk">Weeks 1–2</span><strong>Phase 0: Context Lock</strong>Server + AI plan, vendor read access, de-ID samples &amp; named owners.</div>
+      <div class="phase"><span class="wk">Weeks 3–6</span><strong>Phase 1: UC07 + UC03</strong>Billing rules (6h/1.5h &rarr; 10m target) + Shivam/ProDoc OPD leads.</div>
+      <div class="phase"><span class="wk">Weeks 6–10</span><strong>Phase 2: UC02 &rarr; UC04</strong>Discharge summaries + automated post-discharge CRM leads &amp; safety gate.</div>
+      <div class="phase"><span class="wk">Weeks 9–13</span><strong>Phase 3: UC05 + UC01</strong>Patient 360 (UHID) + MRD day-forward scanning (backlog runs in ops).</div>
+      <div class="phase"><span class="wk">Weeks 12–16</span><strong>Phase 4: UC06</strong>Ops dashboards, KPI parity check, forecasts &amp; threshold alerts.</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>4. Whole-Program 12-Month Cost Scenarios (INR, Excl. Implementation Fee)</h2>
+    <div class="tier-grid">
+      <div class="tier">
+        <span class="tag">Tier A &middot; Lean Pilot</span>
+        <div class="price">₹0.83L – ₹2.14L</div>
+        <div style="font-size:12px;color:var(--muted);">CapEx: ₹0–₹25k &middot; 12-mo OpEx: ₹82.5k–₹1.89L</div>
+        <ul>
+          <li>UC07 + UC03 on existing hospital PC/server (₹0)</li>
+          <li>Google AI Ultra build phase (3 mo &times; ₹19.5k)</li>
+          <li>Optional maintenance AI (0–9 mo &times; ₹6.5k)</li>
+          <li>Light WhatsApp/SMS &amp; optional backup disk + cloud backup (₹0–₹24k/yr)</li>
+        </ul>
+      </div>
+      <div class="tier rec">
+        <span class="tag">Tier B &middot; Recommended Sovereign</span>
+        <div class="price">₹4.46L – ₹8.45L</div>
+        <div style="font-size:12px;color:var(--clover-dark);font-weight:700;">CapEx: ₹2.18L–₹3.85L &middot; 12-mo OpEx: ₹2.28L–₹4.60L</div>
+        <ul>
+          <li>Full UC01–UC07, <strong>100% PHI stays in hospital LAN</strong></li>
+          <li>New server + RTX 3090 24 GB + 1&times; fi-8170 + NAS + UPS</li>
+          <li>Build AI 4 mo (₹78k) + maint 8 mo (₹0–₹52k) + power</li>
+          <li>1 MRD operator (6 mo) + WA/SMS + encrypted backup</li>
+        </ul>
+      </div>
+      <div class="tier">
+        <span class="tag">Tier C &middot; Multi-Dept / Heavy MRD</span>
+        <div class="price">₹10.60L – ₹16.73L</div>
+        <div style="font-size:12px;color:var(--muted);">CapEx: ₹4.20L–₹6.85L &middot; 12-mo OpEx: ₹6.40L–₹9.88L</div>
+        <ul>
+          <li>High-spec server + 2&times; 24 GB GPU + 2&times; fi-8170 + NAS + UPS</li>
+          <li>Build AI 4 mo + maint 8 mo + 5 org AI seats</li>
+          <li>2 MRD operators (9 mo) + higher WA/SMS &amp; backups</li>
+        </ul>
+      </div>
+    </div>
+    <p style="font-size:12.2px;color:var(--muted);margin:12px 0 0;">
+      <strong>GST, Year-2 &amp; Operational Notes:</strong> Core healthcare services are generally GST-exempt, so <strong>18% GST on IT hardware/scanners/SaaS is often a real cash cost</strong> (confirm ITC with hospital CA; e.g., +₹39k–₹69k on Tier B CapEx). <strong>Tier B Year-2 steady-state OpEx:</strong> ~₹0.60L–₹2.58L/yr post-build &amp; post-backlog. Excludes builder/consulting fee, unquoted HIMS/Shivam/ProDoc API charges/AMC, Linux vs. Windows CALs, RAID-1/VAPT/lockable server cage, scanner consumables/de-stapling prep, TRAI DLT/Meta template approval (1–2 wks), and staff testing time.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>5. One-Page &ldquo;Context Lock&rdquo; Checklist (Sign Off Before Day 1)</h2>
+    <div class="check-grid">
+      <div class="chk"><strong>1. Named Owners:</strong> Billing, Medical/DMO, Front Office/CRM, MRD, IT, Compliance/Legal.</div>
+      <div class="chk"><strong>2. Pilot Order:</strong> Confirm #1 use case (recommended: UC07 or UC03).</div>
+      <div class="chk"><strong>3. Vendor Access:</strong> Read-only DB/API/export access for HIMS, Shivam, ProDoc &amp; Billing (+ fee check).</div>
+      <div class="chk"><strong>4. DPDP Boundary:</strong> On-prem LAN vs. approved cloud DPA; Google AI Ultra = build/non-PHI only.</div>
+      <div class="chk"><strong>5. PHI De-ID Owner:</strong> Named hospital staff redacts N=1 samples (including handwritten image pixels).</div>
+      <div class="chk"><strong>6. UC07 6h Step Log:</strong> Break down internal prep/indents vs. external TPA query lag + payer mix.</div>
+      <div class="chk" style="grid-column: 1 / -1;"><strong>7. Server &amp; Subscription Ready:</strong> Dedicated LAN build node + active builder AI subscription + agreed N=1 &rarr; N=10 &rarr; go-live acceptance gates.</div>
+    </div>
+  </section>
+
+  <footer>
+    Hospital AI &amp; Digital Transformation &middot; Verified references dated Dec 2026 &middot; Deterministic 0B rules first, AI only where needed, N=1 before scale.
+  </footer>
+</div>
+</body>
+</html>
