@@ -17,24 +17,41 @@ build/
 *.key
 secrets/
 
-# Patient / Hospital sensitive data (NEVER commit PHI/PII or real exports)
+# Patient / Hospital sensitive data (NEVER commit PHI/PII, scans, audio, or real exports)
 data/raw/
 data/phi/
 data/exports/
 *.csv
 *.xlsx
 *.xls
+*.doc
+*.docx
 *.pdf
 *.dcm
+*.zip
+*.parquet
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+*.webp
+*.wav
+*.mp3
+*.m4a
 
 # Keep synthetic/sample fixtures explicitly allowed if placed under tests/fixtures/
-!tests/fixtures/*.csv
-!tests/fixtures/*.json
+!tests/fixtures/**/*.csv
+!tests/fixtures/**/*.json
 
-# Local DBs & runtime state
+# Local DBs, WAL sidecars & runtime state
 *.db
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
+*.sqlite-wal
+*.sqlite-shm
 *.log
 tmp/
 

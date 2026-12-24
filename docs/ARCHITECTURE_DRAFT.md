@@ -19,8 +19,9 @@ flowchart TB
     UI["Role-Scoped Web UI (Light Clover Theme)<br/>Billing · Doctors/DMO · Care Coordinators · MRD · Ops Leadership"]
 
     subgraph Edge["Edge / Deterministic 0B Layer"]
+        GATE0["Client-Side 0B Edge Gate<br/>(e.g., clover-gates.wasm / schema + PHI check)"]
         RULES["Rules & Engines<br/>Package Billing · Med/Non-Med · Leakage<br/>Follow-up Schema · Dedup · RBAC · Audit"]
-        GATES["0B Verification Gates<br/>Exact-Number Check · Mandatory Fields<br/>Deceased/Readmit Outreach Guard"]
+        GATES["0B Verification Gates<br/>Exact-Number Check · Non-Digit Clinical Flags<br/>Live Send-Time Outreach Safety Guard"]
     end
 
     subgraph AI["Optional / Scoped AI Layer (Only Where Needed)"]
@@ -29,16 +30,21 @@ flowchart TB
         FORECAST["Statistical/Conformal Forecasting & Q&A (UC06)"]
     end
 
-    subgraph Data["Persistent Integration & Data Layer (PostgreSQL MVCC)"]
+    subgraph Data["Persistent Integration & Data Layer (Candidate: SQLite FTS5 N=1 → PostgreSQL MVCC Scale)"]
         BRIDGE["Read-Only Connectors<br/>HIMS · Billing · Shivam · ProDoc · Scanned MRD"]
         SPINE["Canonical UHID Graph, Audit Logs & Ops Data Mart"]
+        CORRECTS["Append-Only Human Corrections Loop<br/>(corrects-graph → rules & regression tests)"]
+        OBS["Live Observability<br/>Connector Staleness · SLA Breach · Queue Depth · Audit Parity"]
     end
 
-    UI --> Edge
-    Edge --> AI
-    Edge --> Data
+    UI --> GATE0
+    GATE0 --> RULES
+    RULES --> AI
+    RULES --> BRIDGE
     AI --> GATES
+    GATES --> CORRECTS
     BRIDGE --> SPINE
+    SPINE --> OBS
 ```
 
 ---
@@ -48,7 +54,7 @@ flowchart TB
 | Phase | Focus | Why This Order | Exit Gate |
 | :--- | :--- | :--- | :--- |
 | **Phase 0** *(Now)* | Context closure + pick **1** `N = 1` pilot | Avoids building against guessed HIMS/vendor interfaces or unmeasured baselines | Human Architect answers `TODO.md` P0 items & supplies anonymised `N = 1` sample |
-| **Phase 1** | **UC07** (Billing rules/master) and/or **UC03** (Shivam + ProDoc OPD leads) | Highest quantified ROI (**UC07**: `6h`/`1.5h` → `10m`) and cleanest low-risk integration wedge (**UC03**); mostly `0B` deterministic | `N = 1` & `N = 10` exact parity verified by Billing / Front Office heads |
+| **Phase 1** | **UC07** (Billing rules/master) and/or **UC03** (Shivam + ProDoc OPD leads; clarify export-only vs. HIMS `UHID` reconciliation) | Highest quantified ROI (**UC07**: `6h`/`1.5h` → `10m`) and cleanest low-risk integration wedge (**UC03**); mostly `0B` deterministic | `N = 1` & `N = 10` exact parity verified by Billing / Front Office heads |
 | **Phase 2** | **UC02** (Discharge Summary) → **UC04** (IPD-to-OP Auto-Leads) | UC02 structured output unlocks UC04 directly and removes the clinical bottleneck of discharge | Doctor sign-off accuracy + zero hallucinated values + outreach safety gate |
 | **Phase 3** | **UC05** (Patient 360) + **UC01** (MRD Digitalisation stream) | Unifies live records + historical archives under `UHID` with RBAC & DPDP controls | Zero accidental family-phone merges + MRD/compliance sign-off |
 | **Phase 4** | **UC06** (Ops Intelligence & Predictive Analytics) | Depends on clean, reconciled data from Phases 1–3 | Automated daily report matches manual ops report 100% before adding forecasts |

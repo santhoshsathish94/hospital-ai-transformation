@@ -53,13 +53,17 @@ flowchart LR
 
     PAPER --> UC01["UC01: MRD Digitalisation"]
     HIMS --> ID
-    BILL --> UC07["UC07: Discharge Billing Automation"]
+    HIMS -->|"OT/pharmacy/nursing indents & payer meta"| UC07["UC07: Discharge Billing Automation"]
+    BILL --> UC07
     SHIVAM --> UC03["UC03: OPD Leads & Conversion"]
     PRODOC --> UC03
+    ID -.->|"Reconcile booked/visited"| UC03
     UC03 --> CRM
 
     HIMS --> UC02["UC02: Discharge Summary Automation"]
     UC02 -->|"Structured follow-up advice"| UC04["UC04: IPD-to-OP Lead Gen"]
+    HIMS -->|"Live status check at send time"| UC04
+    ID -.-> UC04
     UC04 --> CRM
 
     ID --> UC05["UC05: Patient 360 (UHID)"]
@@ -84,9 +88,9 @@ flowchart LR
 
 ## 3. Cross-Walk vs. Prior Local Draft (`hospital-workflows-demo`)
 
-An earlier, non-git HTML draft exists at `c:\personal\hospital-workflows-demo\hospital-5-usecases-proposal.html` (5 use cases). It has **not** been modified. Here is how the two compare:
+An earlier, non-git HTML draft exists in the workspace (`hospital-workflows-demo/hospital-5-usecases-proposal.html`, 5 use cases). It has **not** been modified. Note: that draft also floated a temporary zero-training cloud *"Organization AI"* bridge before on-prem GPU — treat that as an open DPDP decision, not an approved default. Here is how the two compare:
 
-| New 7-Slide Deck | Prior 5-UC HTML Draft | Relationship & Status |
+| New 5-Slide Deck (7 UCs) | Prior 5-UC HTML Draft | Relationship & Status |
 | :--- | :--- | :--- |
 | **UC01** MRD Digitalisation | *(Not present)* | **New** in 7-slide deck |
 | **UC02** Discharge Summary Automation | Old UC02 (*3-role Typist → DMO → Consultant + Vision AI from handwritten Rx*) | **Same core problem.** Note: old draft claims (`~20% HMS / ~80% handwritten`, `~30 min typing`, `4-hr paper chase → 5-min sign-off`) are **NOT** in the new deck — treat as *unconfirmed prior assumptions* until verified. |
@@ -106,5 +110,5 @@ An earlier, non-git HTML draft exists at `c:\personal\hospital-workflows-demo\ho
 3. **UC07 insurance vs. cash scope:** Does the `6h` insurance TAT include **TPA / insurer pre-auth & approval waiting time** (external latency we can't shrink to `10m` with software alone), or strictly **internal hospital bill preparation time**?
 4. **Data sensitivity & hosting boundary:** Must all patient data stay strictly **on-premises** (LAN), or is an India-region VPC / Zero-Data-Retention API approved under the hospital's DPDP posture?
 5. **Handwritten vs. digital inputs (UC02 & UC01):** What share of discharge data is already structured inside HIMS vs. scanned/handwritten case sheets? Are multiple languages or doctor shorthand involved?
-6. **Regulatory / retention specifics:** Exact retention periods per record type (e.g., medico-legal, maternity, pediatric, adult IPD, NABH/Clinical Establishments Act/DPDP rules) — must be signed off by the hospital's compliance/MRD head.
+6. **Regulatory / retention specifics (assumed India context pending confirmation):** Exact payer/compliance regime (e.g., private TPA/IRDAI vs. PM-JAY/CGHS/ECHS, NABH/Clinical Establishments Act/DPDP) and retention periods per record type (medico-legal, maternity, pediatric, adult IPD) — must be signed off by the hospital's compliance/MRD head.
 7. **Is the hospital the same site as `hospital-workflows-demo`?** Must confirm before reusing any workflow assumptions or visual assets.
