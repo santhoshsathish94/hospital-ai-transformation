@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Overview — Hospital AI &amp; Digital Transformation</title>
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body data-page="index">
+  <div id="clover-header"></div>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-meta">
+        <span class="eyebrow">Consolidated 7-Use-Case Program &middot; Interactive Demos</span>
+        <span class="badge b-ok">Zero External CDNs &middot; Offline LAN-Ready</span>
+      </div>
+      <h1>Hospital AI &amp; Digital Transformation</h1>
+      <p class="lead">
+        Seven connected hospital workflows built on one shared <strong>UHID identity spine</strong>: deterministic <code>0B</code> rules run first for accuracy and speed, AI is applied narrowly where it helps, and every workflow starts with <code>N=1</code> real proof before scaling. Click any use case below to explore a plain-English explainer and working synthetic demo.
+      </p>
+      <div class="btn-group mt-12 no-print">
+        <a class="btn" href="uc07-discharge-billing.html">Try #1 ROI Demo: Discharge Billing &rarr;</a>
+        <a class="btn secondary" href="uc02-discharge-summary.html">Try Clinical Hub: Discharge Summary &rarr;</a>
+        <a class="btn secondary" href="executive-brief.html">Open Full Cost &amp; Timeline PDF Brief</a>
+      </div>
+      <div class="grid-4 mt-12">
+        <div class="kpi">
+          <div class="klabel">Program Scope</div>
+          <div class="val">7 Use Cases</div>
+          <div class="sub">One connected UHID spine, not 7 silos</div>
+        </div>
+        <div class="kpi">
+          <div class="klabel">N=1 Demo Prototype</div>
+          <div class="val">0.5–1.5 days</div>
+          <div class="sub">Per UC once context is locked; excl. QA/rollout</div>
+        </div>
+        <div class="kpi">
+          <div class="klabel">Hospital Rollout</div>
+          <div class="val">8–16 weeks</div>
+          <div class="sub">Data access, testing, approvals &amp; training</div>
+        </div>
+        <div class="kpi">
+          <div class="klabel">Tier B Sovereign Est.</div>
+          <div class="val">₹4.46L–₹8.45L</div>
+          <div class="sub">Year-1 on-prem infra + AI (excl. dev fee/GST)</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+        <h2 class="mb-0">Explore Each Use Case (One Page + Interactive Demo)</h2>
+        <div class="btn-group no-print" id="phaseFilters">
+          <button class="btn sm" data-filter="all" type="button">All (7)</button>
+          <button class="btn secondary sm" data-filter="P1" type="button">Phase 1: Quick ROI</button>
+          <button class="btn secondary sm" data-filter="P2" type="button">Phase 2: Clinical</button>
+          <button class="btn secondary sm" data-filter="P3" type="button">Phase 3: Unified + MRD</button>
+          <button class="btn secondary sm" data-filter="P4" type="button">Phase 4: Analytics</button>
+        </div>
+      </div>
+      <div class="grid-3" id="ucGrid"></div>
+    </section>
+
+    <section class="card">
+      <h2>How All 7 Use Cases Connect (Dependency Spine)</h2>
+      <p class="small muted mt-8">Only one read-only integration spine connects existing hospital systems (HIMS, Billing, Shivam, ProDoc, paper MRD) to every downstream workflow. <strong>UC02 unlocks UC04 directly</strong>, and <strong>UC06 runs last</strong> on clean reconciled data.</p>
+      <div class="table-wrap mt-8">
+        <svg viewBox="0 0 980 280" width="100%" style="max-width:980px;display:block;margin:0 auto;" role="img" aria-label="Dependency spine diagram connecting hospital source systems to UC01 through UC07">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1b5e46"/>
+            </marker>
+          </defs>
+          <!-- Column labels -->
+          <text x="85" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#4b5c52">SOURCE SYSTEMS</text>
+          <text x="295" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#4b5c52">SHARED SPINE</text>
+          <text x="530" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#4b5c52">CORE WORKFLOWS</text>
+          <text x="805" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#4b5c52">UNIFIED &amp; ANALYTICS</text>
+
+          <!-- Sources -->
+          <rect x="18" y="34" width="134" height="36" rx="8" fill="#f2ede2" stroke="#c9c0ad"/>
+          <text x="85" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#132018">Paper MRD Files</text>
+
+          <rect x="18" y="82" width="134" height="36" rx="8" fill="#f2ede2" stroke="#c9c0ad"/>
+          <text x="85" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#132018">Billing &amp; Tariffs</text>
+
+          <rect x="18" y="130" width="134" height="36" rx="8" fill="#f2ede2" stroke="#c9c0ad"/>
+          <text x="85" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="#132018">HIMS (OPD/IPD/Lab)</text>
+
+          <rect x="18" y="178" width="134" height="36" rx="8" fill="#f2ede2" stroke="#c9c0ad"/>
+          <text x="85" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#132018">Shivam (Leads)</text>
+
+          <rect x="18" y="226" width="134" height="36" rx="8" fill="#f2ede2" stroke="#c9c0ad"/>
+          <text x="85" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#132018">ProDoc (Leads)</text>
+
+          <!-- Spine -->
+          <rect x="218" y="108" width="154" height="58" rx="10" fill="#e6f2ec" stroke="#1b5e46" stroke-width="2"/>
+          <text x="295" y="133" text-anchor="middle" font-size="12.5" font-weight="800" fill="#124030">UHID Identity &amp;</text>
+          <text x="295" y="151" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1b5e46">Read-Only Bridge</text>
+
+          <rect x="218" y="188" width="154" height="50" rx="10" fill="#fcf4df" stroke="#c9972e" stroke-width="1.5"/>
+          <text x="295" y="210" text-anchor="middle" font-size="12" font-weight="800" fill="#7a5810">Central CRM Queue</text>
+          <text x="295" y="226" text-anchor="middle" font-size="10.5" fill="#7a5810">Reminders + Safety Gate</text>
+
+          <!-- Core Workflows -->
+          <rect x="442" y="34" width="176" height="36" rx="8" fill="#fff" stroke="#1b5e46"/>
+          <text x="530" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#132018">UC01 MRD Digitalisation</text>
+
+          <rect x="442" y="82" width="176" height="36" rx="8" fill="#e6f2ec" stroke="#1b5e46" stroke-width="2"/>
+          <text x="530" y="104" text-anchor="middle" font-size="12" font-weight="800" fill="#124030">UC07 Discharge Billing</text>
+
+          <rect x="442" y="130" width="176" height="36" rx="8" fill="#fff" stroke="#1b5e46"/>
+          <text x="530" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="#132018">UC02 Discharge Summary</text>
+
+          <rect x="442" y="178" width="176" height="36" rx="8" fill="#fff" stroke="#1b5e46"/>
+          <text x="530" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#132018">UC04 IPD&rarr;OP Auto-Leads</text>
+
+          <rect x="442" y="226" width="176" height="36" rx="8" fill="#e6f2ec" stroke="#1b5e46"/>
+          <text x="530" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#124030">UC03 OPD Leads Hub</text>
+
+          <!-- Unified & Analytics -->
+          <rect x="708" y="80" width="194" height="58" rx="10" fill="#fff" stroke="#1b5e46" stroke-width="2"/>
+          <text x="805" y="105" text-anchor="middle" font-size="12.5" font-weight="800" fill="#124030">UC05 Patient 360</text>
+          <text x="805" y="123" text-anchor="middle" font-size="11" fill="#4b5c52">Single UHID Journey View</text>
+
+          <rect x="708" y="172" width="194" height="58" rx="10" fill="#eef4fc" stroke="#1e4b85" stroke-width="2"/>
+          <text x="805" y="197" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1e4b85">UC06 AI Ops Intelligence</text>
+          <text x="805" y="215" text-anchor="middle" font-size="11" fill="#4b5c52">Trends, Forecasts &amp; Alerts</text>
+
+          <!-- Arrows -->
+          <line x1="152" y1="52" x2="440" y2="52" stroke="#1b5e46" stroke-width="1.6" marker-end="url(#arr)"/>
+          <line x1="152" y1="100" x2="440" y2="100" stroke="#1b5e46" stroke-width="1.6" marker-end="url(#arr)"/>
+          <line x1="152" y1="148" x2="216" y2="138" stroke="#1b5e46" stroke-width="1.6" marker-end="url(#arr)"/>
+          <line x1="152" y1="196" x2="216" y2="210" stroke="#1b5e46" stroke-width="1.6" marker-end="url(#arr)"/>
+          <line x1="152" y1="244" x2="216" y2="224" stroke="#1b5e46" stroke-width="1.6" marker-end="url(#arr)"/>
+
+          <line x1="372" y1="125" x2="440" y2="105" stroke="#1b5e46" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="372" y1="138" x2="440" y2="148" stroke="#1b5e46" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="372" y1="215" x2="440" y2="244" stroke="#1b5e46" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="530" y1="166" x2="530" y2="176" stroke="#c9972e" stroke-width="2" marker-end="url(#arr)"/>
+          <line x1="442" y1="196" x2="374" y2="205" stroke="#c9972e" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+
+          <line x1="618" y1="52" x2="706" y2="95" stroke="#1b5e46" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="618" y1="100" x2="706" y2="106" stroke="#1b5e46" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="618" y1="148" x2="706" y2="118" stroke="#1b5e46" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="618" y1="244" x2="706" y2="208" stroke="#1b5e46" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="805" y1="138" x2="805" y2="170" stroke="#1e4b85" stroke-width="1.8" marker-end="url(#arr)"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card mb-0">
+        <h2>12-Month INR Cost Scenarios (Excl. Dev Fee)</h2>
+        <div class="grid-3 mt-8" id="costCards"></div>
+        <p class="small muted mt-8 mb-0">
+          <strong>Important:</strong> Core healthcare services are usually GST-exempt, so <strong>18% GST</strong> on IT hardware/scanners/SaaS can be a real cash cost. Personal <strong>Google AI Ultra (₹19,500/mo)</strong> is for building on non-PHI/synthetic inputs only &mdash; live patient PHI stays on-prem or inside an approved enterprise DPA cloud region. <a href="executive-brief.html">See full line-item brief &rarr;</a>
+        </p>
+      </div>
+      <div class="card mb-0">
+        <h2>Plain-English Glossary</h2>
+        <div class="grid-2 mt-8">
+          <div class="subcard soft"><span class="klabel">0B Deterministic Rules</span>Exact code, math &amp; checks (zero AI guessing, zero token cost). If a GPU fails, core rules still run.</div>
+          <div class="subcard soft"><span class="klabel">HG Local AI</span>Compressed open-weight AI sized to run inside one hospital 24 GB GPU so patient data stays on LAN.</div>
+          <div class="subcard soft"><span class="klabel">N=1 Demo Prototype</span>1 clean case built end-to-end (0.5–1.5 days) to verify feasibility before hardening.</div>
+          <div class="subcard soft"><span class="klabel">N=10 Hardening</span>10 diverse real cases tested with RBAC, safety gates, audit logs &amp; shadow runs before go-live.</div>
+        </div>
+        <div class="subcard warn mt-12">
+          <span class="klabel">Before Day 1 — Context Lock</span>
+          Software builds quickly (<strong>~5–7 days N=1</strong>, <strong>~12–18 days hardening</strong>); getting hospital data, vendor exports, approvals &amp; staff adoption takes <strong>8–16 weeks</strong> (2&times;–4&times; longer without clear Context upfront).
+        </div>
+      </div>
+    </section>
+
+    <div id="clover-pager"></div>
+    <div id="clover-footer"></div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var esc = CloverSite.escHtml;
+
+      var USE_CASES = [
+        { id: "UC01", phase: "P3", phaseLabel: "Phase 3 + Ops", title: "MRD Digitalisation", href: "uc01-mrd.html",
+          problem: "Physical case sheets consume storage space with slow retrieval and backlogs.",
+          mech: "Scan/index/tag by UHID, checksum lock, retention & legal-hold, RBAC archive.",
+          time: "N=1: 0.5–1d · SOP: 2–3 wks (+2–6 mo backlog ops)" },
+        { id: "UC02", phase: "P2", phaseLabel: "Phase 2 · Hub", title: "Discharge Summary Automation", href: "uc02-discharge-summary.html",
+          problem: "Manual typing prolongs discharge TAT and creates inconsistent clinical documentation.",
+          mech: "HIMS consolidation + templates + AI draft + edit-lock + mandatory doctor sign-off.",
+          time: "N=1: 1–1.5d · Clinical QA: 3–5 wks" },
+        { id: "UC03", phase: "P1", phaseLabel: "Phase 1 · Wedge", title: "OPD Leads (Shivam + ProDoc)", href: "uc03-opd-leads.html",
+          problem: "OPD leads scattered across Shivam and ProDoc lead to missed follow-ups.",
+          mech: "Central queue, human-reversible dedup, coordinator SLA alerts & +14d funnel.",
+          time: "N=1: 0.5–1d · Rollout: 2–4 wks" },
+        { id: "UC04", phase: "P2", phaseLabel: "Phase 2 · → CRM", title: "IPD-to-OP Post-Discharge Leads", href: "uc04-ipd-to-op.html",
+          problem: "OPD, radiology & pharmacy follow-ups at discharge are not tracked systematically.",
+          mech: "Structured extraction from UC02 → CRM + fail-closed live send-time safety gate.",
+          time: "N=1: 0.5d · Rollout: 2–3 wks" },
+        { id: "UC05", phase: "P3", phaseLabel: "Phase 3 · Spine", title: "Patient 360 (UHID Dashboard)", href: "uc05-patient-360.html",
+          problem: "Patient records sit split across OPD, IPD, labs, pharmacy, billing & CRM.",
+          mech: "Single UHID timeline, role-based omitted-DOM masking, break-glass audit & non-merge guard.",
+          time: "N=1: 1d · Security QA: 3–5 wks" },
+        { id: "UC06", phase: "P4", phaseLabel: "Phase 4 · Last", title: "AI Ops Intelligence & Analytics", href: "uc06-ops-intelligence.html",
+          problem: "Manual reporting & siloed data limit visibility into beds, bottlenecks & trends.",
+          mech: "Freshness-checked KPIs, inline forecast chart, alerts & allowlisted semantic Q&A guard.",
+          time: "N=1: 1d · KPI Audit: 3–6 wks" },
+        { id: "UC07", phase: "P1", phaseLabel: "Phase 1 · #1 ROI", title: "Discharge Billing Automation", href: "uc07-discharge-billing.html",
+          problem: "Manual billing drives 6h insurance / 1.5h cash TAT, errors & revenue leakage.",
+          mech: "Package rules, integer-paise math, med/non-med split, indent leakage & 6h step log.",
+          time: "N=1: 0.5–1d · Shadow Bill: 3–6 wks", highlight: true }
+      ];
+
+      function renderGrid(filter) {
+        var grid = document.getElementById("ucGrid");
+        var list = filter === "all" ? USE_CASES : USE_CASES.filter(function (u) { return u.phase === filter; });
+        grid.innerHTML = list.map(function (u) {
+          var cls = u.highlight ? "subcard outcome" : "subcard";
+          return '<div class="' + cls + '" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;">' +
+            '<div><div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">' +
+            '<span class="klabel" style="margin:0;">' + esc(u.id) + '</span>' +
+            '<span class="badge ' + (u.highlight ? 'b-ok' : 'b-neutral') + '">' + esc(u.phaseLabel) + '</span></div>' +
+            '<h3 class="mt-8">' + esc(u.title) + '</h3>' +
+            '<p class="small muted mb-0">' + esc(u.problem) + '</p>' +
+            '<p class="small mt-8 mb-0"><strong>How:</strong> ' + esc(u.mech) + '</p></div>' +
+            '<div><div class="small muted" style="margin-bottom:8px;">' + esc(u.time) + '</div>' +
+            '<a class="btn sm ' + (u.highlight ? '' : 'secondary') + '" href="' + esc(u.href) + '">Open Explainer &amp; Demo &rarr;</a></div>' +
+            '</div>';
+        }).join("");
+      }
+
+      document.getElementById("phaseFilters").addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-filter]");
+        if (!btn) return;
+        Array.prototype.forEach.call(this.querySelectorAll("button"), function (b) {
+          b.className = b === btn ? "btn sm" : "btn secondary sm";
+        });
+        renderGrid(btn.getAttribute("data-filter"));
+      });
+
+      document.getElementById("costCards").innerHTML = CloverSite.COST_TIERS.map(function (t) {
+        return '<div class="subcard ' + (t.recommended ? 'outcome' : '') + '">' +
+          '<span class="klabel">' + esc(t.name) + '</span>' +
+          '<div style="font-size:17px;font-weight:800;margin:2px 0;">' + esc(t.total) + '</div>' +
+          '<div class="small muted">' + esc(t.scope) + '</div>' +
+          '<div class="small muted mt-8">CapEx: ' + esc(t.capex) + '<br>OpEx: ' + esc(t.opex) + '</div></div>';
+      }).join("");
+
+      renderGrid("all");
+    })();
+  </script>
+</body>
+</html>

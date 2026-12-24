@@ -57,3 +57,21 @@ Track every cycle honestly using **Attempted / Worked / Did Not Work** — never
   - Applied all notes: added plain-English glossary (`0B`, `HG`, `N=1`, `N=10`); aligned `8–16 wks`, `0.5–1.5 days`, `+ PSU/cooling`, `₹1.28L–₹2.35L` bundle, HTML badges & Tier A cloud backup line; relabeled Hero KPI as `N=1 Demo Prototype`; added **18% GST non-ITC cash impact**, **`0B` degraded-mode guarantee** (discharges never freeze if GPU fails), used `RTX 3090` 30–90d warranty/AC/cage notes, **Year-2 steady-state OpEx**, personal Google One billing/IP nuance, DLT/Meta lead time, RAID-1/RPO/RTO, scanner consumables, and VAPT/AMC reminders.
 - **Did Not Work / Not Verified:**
   - External vendor list prices (`Google AI Ultra`, `Gemini Business`, `RTX 3090`, `fi-8170`) were checked once via web search and should be locked with formal hospital vendor quotes before PO.
+
+---
+
+## Entry 005 — Offline Light-Clover Interactive Site (`UC01–UC07`) via Local `HG4` GPU (`2026-12-24`)
+
+- **Attempted:**
+  - Built standalone, zero-CDN, light-Clover interactive site under `site/` (`shared.css`, `shared.js`, `index.html`, `uc01`–`uc07`, copied `executive-brief.html`).
+  - Used live local `3090` `HG4` server (32 concurrent KV slots) for `N = 1` (`uc07`) and an 11-slice parallel fan-out across `uc01`–`uc07` domain copy, discharge cases, OPD leads, follow-ups, and the `6h` waterfall — then stepped off the shared GPU immediately once notified another user also queues agents on it.
+  - Verified with deterministic `0B` static gate (`8/8 PASS`), `clover-reviewer` (`APPROVE_WITH_NOTES` → all fixes applied), and live browser visual/interactive QA.
+- **Worked:**
+  - Live parallel wave completed **11 slots in 29 s** (`10/11` HTTP 200, **`2,594` generated tokens**, **6 valid JSONs** including exact `360 min` `uc07_waterfall` = `45+60+30+185+25+15`).
+  - Deterministic `0B` verifier caught/prevented markdown fences, external CDNs, `fetch()`, float money math, internal leaks, and unbalanced JS/HTML (`8/8 PASS`).
+  - Live browser QA confirmed **0 JS console errors, 0 broken links, 0 clipped SVG labels**, and verified interactive flows across `index`, `uc02`, `uc04`, `uc05`, `uc06`, and `uc07`.
+  - `clover-reviewer` caught and we fixed: `uc01` MLC statutory hold release contradiction, `uc03` empty-digit false duplicate & stale badge, `uc07` deluxe room upgrade TPA routing + internal wording removed, `uc02` literal backticks, and `uc06` escalated lead count (`1` → `2`).
+- **Did Not Work / Measured Limits:**
+  - Initial `N = 1` full-page HTML prompt returned HTTP 500 because the shared server's per-slot context limit (`slot_stride = 1024` tokens) plus auto-recalled memory-db context overflowed `1024` tokens; passing `memory: false` dropped prompt size down to ~90–447 tokens for compact JSON slices.
+  - `4` of `11` wave slices truncated at `1024` tokens and `1` returned HTTP 500; also noticed raw model outputs occasionally misclassified implants as `NONMED`, misused `0B` as "zero-budget", or inserted unverified ratios (`2–3 revisions per 100`) — all corrected deterministically before inclusion.
+  - Node.js is not in local Windows PATH, so JS/DOM verification ran via PowerShell static checks + live browser QA instead of `node --check`.

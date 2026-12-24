@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UC01 MRD Digitalisation — Hospital AI Transformation</title>
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body data-page="uc01">
+  <div id="clover-header"></div>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-meta">
+        <span class="eyebrow">Use Case 01 &middot; Phase 3 + Separate Ops Stream</span>
+        <span class="badge b-info">Original Scan Authoritative &middot; Legal-Hold Safe</span>
+      </div>
+      <h1>MRD &ndash; Medical Records Digitalisation</h1>
+      <p class="lead">
+        Scan, checksum, index, and tag physical case sheets by <strong>UHID</strong> with searchable HIMS-linked archival, strict RBAC access logs, retention rules, and legal-hold freeze &mdash; clearly separating <strong>day-forward intake</strong> from legacy backlog scanning operations.
+      </p>
+      <div class="grid-3 mt-12">
+        <div class="subcard problem"><span class="klabel">Problem (Deck)</span><p class="small mb-0">Physical case sheets occupy heavy storage space; manual retrieval is slow, backlogs grow, and historical patient data is hard to access.</p></div>
+        <div class="subcard solution"><span class="klabel">Proposed Solution</span><p class="small mb-0">Digitise through scanning, indexing &amp; patient-wise tagging. Link to HIMS with searchable archival, retention schedules &amp; access controls.</p></div>
+        <div class="subcard outcome"><span class="klabel">Expected Outcomes</span><p class="small mb-0">Less storage, faster retrieval, cleared backlogs, audit/research readiness (de-ID + ethics gate), and DPDP &amp; retention compliance support.</p></div>
+      </div>
+    </section>
+
+    <section class="demo-shell">
+      <div class="demo-head">
+        <div><span class="demo-badge">Interactive Demo</span> <span class="badge b-warn" style="margin-left:6px;">Illustrative Synthetic Archive</span></div>
+        <label class="inline">Viewing Role:
+          <select id="mrdRole" style="width:auto;">
+            <option value="MRD">MRD Officer</option>
+            <option value="CLINICIAN">Clinician</option>
+            <option value="RESEARCH">Research Analyst (De-ID Only)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-4" id="mrdKpis"></div>
+
+      <div class="grid-2 mt-12">
+        <div class="subcard soft">
+          <h3>Intake &amp; Index Physical Case Sheet</h3>
+          <div class="grid-2 mt-8">
+            <label class="field">Patient (UHID)<select id="inUhid"></select></label>
+            <label class="field">Document Type
+              <select id="inType">
+                <option value="DISCHARGE">Discharge Summary</option>
+                <option value="LAB">Lab / Radiology Report</option>
+                <option value="CONSENT">Signed Consent Form</option>
+                <option value="RX">Handwritten Bedside Rx</option>
+                <option value="MLC">Medico-Legal (MLC) Notice</option>
+              </select>
+            </label>
+            <label class="field">Intake Track
+              <select id="inTrack">
+                <option value="DAY_FWD">Day-Forward (New Discharge)</option>
+                <option value="BACKLOG">Legacy Backlog Box</option>
+              </select>
+            </label>
+            <label class="field">Simulated OCR Legibility
+              <select id="inOcr">
+                <option value="94">Clear Print (94% demo)</option>
+                <option value="78">Mixed Handwriting (78% demo — QA)</option>
+                <option value="52">Faded / Smudged (52% demo — Re-scan)</option>
+              </select>
+            </label>
+          </div>
+          <label class="inline mt-8"><input type="checkbox" id="inHold"> Place under Legal Hold (blocks DPDP disposal/erasure)</label>
+          <div class="btn-group mt-12">
+            <button class="btn" id="btnIntake" type="button">Digitise, Checksum &amp; Index</button>
+          </div>
+          <p class="small muted mt-8 mb-0">Demo uses a pure-JS non-crypto hex checksum for illustration (production stores cryptographic SHA-256 alongside authoritative PDF/A scan).</p>
+        </div>
+
+        <div class="subcard">
+          <h3>Search &amp; Filter Archive</h3>
+          <div class="grid-2 mt-8">
+            <label class="field">Search UHID / Type / Checksum<input type="search" id="qSearch" placeholder="e.g. 1001, MLC, RX..."></label>
+            <label class="field">Filter Document Type
+              <select id="qType"><option value="ALL">All Types</option><option value="DISCHARGE">Discharge</option><option value="LAB">Lab</option><option value="CONSENT">Consent</option><option value="RX">Bedside Rx</option><option value="MLC">MLC Notice</option></select>
+            </label>
+          </div>
+          <label class="inline mt-8"><input type="checkbox" id="qHoldOnly"> Legal Hold Only</label>
+          <div id="researchNotice" class="subcard warn mt-12" style="display:none;padding:9px 11px;">
+            <span class="small"><strong>Ethics &amp; De-ID Gate Active:</strong> Research Analysts see anonymised tokens only. Raw names, UHIDs &amp; original scans require approved ethics clearance.</span>
+          </div>
+          <div class="small muted mt-8">Retention tags shown are <em>placeholders pending MRD/Legal head sign-off</em>.</div>
+        </div>
+      </div>
+
+      <div class="table-wrap mt-12">
+        <table>
+          <thead><tr><th>Record ID</th><th>Patient / Token</th><th>Type</th><th>Track</th><th>OCR QA</th><th>Retention Policy</th><th>Checksum (Demo)</th><th>Actions</th></tr></thead>
+          <tbody id="mrdRows"></tbody>
+        </table>
+      </div>
+
+      <div class="mt-12">
+        <span class="klabel">Immutable Audit Log (Every View, Hold &amp; Blocked Disposal)</span>
+        <div class="audit-log" id="uc01Audit"></div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="subcard soft"><span class="klabel">Build vs. Workflow Time</span><strong>Software N=1:</strong> 0.5–1 day<br><strong>Hardening N=10:</strong> 1.5–2 days<br><strong>SOP/Pilot:</strong> 2–3 wks + <strong>2–6 mo backlog ops</strong></div>
+      <div class="subcard soft"><span class="klabel">Scanner Benchmark (India)</span>Ricoh / Fujitsu <code>fi-8170</code> (70 ppm / 140 ipm, ~10k sheets/day): <strong>₹55k–₹75k</strong> (verified market range).</div>
+      <div class="subcard soft"><span class="klabel">0B Safety First</span>Original scan + SHA-256 stays authoritative over OCR text. Legal-hold freeze overrides disposal or DPDP erasure requests.</div>
+    </section>
+
+    <div id="clover-pager"></div>
+    <div id="clover-footer"></div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var esc = CloverSite.escHtml;
+      var log = function (m) { CloverSite.appendAudit("uc01Audit", m); };
+
+      function demoChecksum(str) {
+        var h1 = 0x811c9dc5;
+        for (var i = 0; i < str.length; i++) {
+          h1 ^= str.charCodeAt(i);
+          h1 = Math.imul(h1, 0x01000193) >>> 0;
+        }
+        return "DEMO-" + h1.toString(16).padStart(8, "0").toUpperCase();
+      }
+
+      function retentionFor(type, hold) {
+        if (hold || type === "MLC") return "LEGAL HOLD (Indefinite)";
+        if (type === "CONSENT") return "Extended (placeholder)";
+        return "Standard IPD (placeholder)";
+      }
+
+      var records = [
+        { id: "MRD-2026-001", uhid: "UHID-DEMO-1001", name: "Meenakshi R.", type: "DISCHARGE", track: "DAY_FWD", ocr: 96, hold: false, sum: demoChecksum("MRD-2026-001-1001") },
+        { id: "MRD-2026-002", uhid: "UHID-DEMO-1004", name: "Suresh K.", type: "RX", track: "BACKLOG", ocr: 61, hold: false, sum: demoChecksum("MRD-2026-002-1004") },
+        { id: "MRD-2026-003", uhid: "UHID-DEMO-1005", name: "Lakshmi V.", type: "MLC", track: "BACKLOG", ocr: 88, hold: true, sum: demoChecksum("MRD-2026-003-1005") },
+        { id: "MRD-2026-004", uhid: "UHID-DEMO-1003", name: "Baby of Meenakshi R.", type: "LAB", track: "DAY_FWD", ocr: 95, hold: false, sum: demoChecksum("MRD-2026-004-1003") }
+      ];
+      var seq = 5;
+
+      var uhidSel = document.getElementById("inUhid");
+      uhidSel.innerHTML = CloverSite.SYNTHETIC_PATIENTS.map(function (p) {
+        return '<option value="' + esc(p.uhid) + '">' + esc(p.uhid + " — " + p.name) + '</option>';
+      }).join("");
+
+      function render() {
+        var role = document.getElementById("mrdRole").value;
+        var q = document.getElementById("qSearch").value.trim().toLowerCase();
+        var t = document.getElementById("qType").value;
+        var holdOnly = document.getElementById("qHoldOnly").checked;
+        document.getElementById("researchNotice").style.display = role === "RESEARCH" ? "block" : "none";
+
+        var qaCount = records.filter(function (r) { return r.ocr < 80; }).length;
+        var holdCount = records.filter(function (r) { return r.hold; }).length;
+        document.getElementById("mrdKpis").innerHTML =
+          '<div class="kpi"><div class="klabel">Archived Sheets</div><div class="val">' + records.length + '</div><div class="sub">Day-fwd + backlog</div></div>' +
+          '<div class="kpi"><div class="klabel">OCR QA Queue</div><div class="val">' + qaCount + '</div><div class="sub">Score &lt; 80% flagged</div></div>' +
+          '<div class="kpi"><div class="klabel">Active Legal Holds</div><div class="val">' + holdCount + '</div><div class="sub">Disposal blocked</div></div>' +
+          '<div class="kpi"><div class="klabel">Storage Mode</div><div class="val">PDF/A</div><div class="sub">Original scan authoritative</div></div>';
+
+        var filtered = records.filter(function (r) {
+          if (t !== "ALL" && r.type !== t) return false;
+          if (holdOnly && !r.hold) return false;
+          if (q) {
+            var hay = (r.id + " " + (role === "RESEARCH" ? "" : r.uhid + " " + r.name) + " " + r.type + " " + r.sum).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        document.getElementById("mrdRows").innerHTML = filtered.map(function (r) {
+          var patientCell = role === "RESEARCH"
+            ? '<span class="badge b-neutral mono">ANON-' + r.id.slice(-3) + '</span>'
+            : '<strong>' + esc(r.name) + '</strong><br><span class="mono small muted">' + esc(r.uhid) + '</span>';
+          var ocrBadge = r.ocr >= 80 ? "b-ok" : (r.ocr >= 65 ? "b-warn" : "b-bad");
+          var ocrLabel = r.ocr >= 80 ? r.ocr + "% OK" : (r.ocr >= 65 ? r.ocr + "% QA" : r.ocr + "% Re-scan");
+          var actions = role === "RESEARCH"
+            ? '<span class="small muted">Read-only De-ID</span>'
+            : '<div class="btn-group"><button type="button" class="btn secondary sm" data-hold="' + r.id + '">' +
+              (r.hold ? "Release Hold" : "Legal Hold") + '</button>' +
+              '<button type="button" class="btn danger sm" data-disp="' + r.id + '">Request Disposal</button></div>';
+          return '<tr><td class="mono small">' + esc(r.id) + '</td><td>' + patientCell + '</td>' +
+            '<td><span class="badge b-info">' + esc(r.type) + '</span></td>' +
+            '<td class="small">' + (r.track === "DAY_FWD" ? "Day-Forward" : "Backlog") + '</td>' +
+            '<td><span class="badge ' + ocrBadge + '">' + esc(ocrLabel) + '</span></td>' +
+            '<td class="small">' + (r.hold ? '<span class="badge b-bad">LEGAL HOLD</span>' : esc(retentionFor(r.type, false))) + '</td>' +
+            '<td class="mono small">' + esc(r.sum) + '</td><td>' + actions + '</td></tr>';
+        }).join("") || '<tr><td colspan="8" class="muted">No matching archived records.</td></tr>';
+      }
+
+      document.getElementById("btnIntake").addEventListener("click", function () {
+        var uhid = uhidSel.value;
+        var p = CloverSite.SYNTHETIC_PATIENTS.filter(function (x) { return x.uhid === uhid; })[0];
+        var type = document.getElementById("inType").value;
+        var track = document.getElementById("inTrack").value;
+        var ocr = parseInt(document.getElementById("inOcr").value, 10);
+        var hold = document.getElementById("inHold").checked || type === "MLC";
+        var id = "MRD-2026-" + String(seq++).padStart(3, "0");
+        var sum = demoChecksum(id + "-" + uhid + "-" + type);
+        records.unshift({ id: id, uhid: uhid, name: p.name, type: type, track: track, ocr: ocr, hold: hold, sum: sum });
+        log("Indexed " + id + " (" + type + ", OCR " + ocr + "%, checksum " + sum + (hold ? ", LEGAL HOLD" : "") + ")");
+        render();
+      });
+
+      document.getElementById("mrdRows").addEventListener("click", function (ev) {
+        var hb = ev.target.closest("button[data-hold]");
+        if (hb) {
+          var rec = records.filter(function (r) { return r.id === hb.getAttribute("data-hold"); })[0];
+          if (rec.hold && rec.type === "MLC") {
+            log("BLOCKED release on " + rec.id + " — MLC records remain under mandatory statutory LEGAL HOLD pending counsel sign-off.");
+            return;
+          }
+          rec.hold = !rec.hold;
+          log("Legal hold " + (rec.hold ? "ENABLED" : "RELEASED") + " on " + rec.id);
+          render();
+          return;
+        }
+        var db = ev.target.closest("button[data-disp]");
+        if (db) {
+          var rec2 = records.filter(function (r) { return r.id === db.getAttribute("data-disp"); })[0];
+          if (rec2.hold || rec2.type === "MLC") {
+            log("BLOCKED disposal on " + rec2.id + " — active LEGAL HOLD / MLC status overrides erasure/disposal.");
+          } else {
+            log("Disposal request queued for " + rec2.id + " (requires MRD + Legal sign-off; originals retained until approved).");
+          }
+        }
+      });
+
+      ["mrdRole", "qSearch", "qType", "qHoldOnly"].forEach(function (id) {
+        var evt = id === "qSearch" ? "input" : "change";
+        document.getElementById(id).addEventListener(evt, function () {
+          if (id === "mrdRole") log("Switched RBAC viewer role to " + this.value);
+          render();
+        });
+      });
+
+      render();
+      log("MRD archive ready (4 synthetic records loaded; legal-hold gate active).");
+    })();
+  </script>
+</body>
+</html>

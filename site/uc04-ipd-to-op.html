@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UC04 IPD-to-OP Conversion — Hospital AI Transformation</title>
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body data-page="uc04">
+  <div id="clover-header"></div>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-meta">
+        <span class="eyebrow">Use Case 04 &middot; Phase 2 &middot; Downstream of UC02</span>
+        <span class="badge b-bad">Fail-Closed Live Send-Time Safety Gate</span>
+      </div>
+      <h1>IPD-to-OP Conversion &ndash; Post-Discharge Lead Generation</h1>
+      <p class="lead">
+        Automatically convert discharge follow-up recommendations (<strong>OPD reviews, radiology, labs &amp; pharmacy</strong>) into idempotent CRM leads with coordinator assignment &mdash; protected by a <strong>mandatory live HIMS send-time safety gate</strong> that blocks outreach to deceased, readmitted, DAMA/LAMA, DND, or quiet-hours recipients.
+      </p>
+      <div class="grid-3 mt-12">
+        <div class="subcard problem"><span class="klabel">Problem (Deck)</span><p class="small mb-0">Follow-up advice generated at discharge is handwritten or unindexed, never systematically captured into CRM for tracking or reminders.</p></div>
+        <div class="subcard solution"><span class="klabel">Proposed Solution</span><p class="small mb-0">Extract coded follow-ups from UC02 summaries into CRM leads with idempotent keys, assigned coordinators &amp; date-based reminders.</p></div>
+        <div class="subcard outcome"><span class="klabel">Expected Outcomes</span><p class="small mb-0">Higher IPD-to-OP conversion, better follow-up adherence, fewer missed investigations, stronger continuity of care &amp; zero unsafe messages.</p></div>
+      </div>
+    </section>
+
+    <section class="demo-shell">
+      <div class="demo-head">
+        <div><span class="demo-badge">Interactive Demo</span> <span class="badge b-warn" style="margin-left:6px;">Illustrative Synthetic Scenario</span></div>
+        <span class="badge b-info">Idempotent Lead Keys &middot; Fail-Closed Outreach</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard soft">
+          <h3>Step 1: Select Approved Discharge Summary</h3>
+          <label class="field mt-8">Completed Summary (from UC02)
+            <select id="dsSel">
+              <option value="UHID-DEMO-1001">Meenakshi R. (UHID-DEMO-1001 · OBG Normal Delivery)</option>
+              <option value="UHID-DEMO-1004">Suresh K. (UHID-DEMO-1004 · Lap Chole · Sensitive Flag)</option>
+              <option value="UHID-DEMO-1005">Lakshmi V. (UHID-DEMO-1005 · Cardiology · Deceased + DND)</option>
+            </select>
+          </label>
+          <div class="btn-group mt-12">
+            <button class="btn" id="btnExtract" type="button">Extract Structured Follow-Ups &rarr; CRM</button>
+            <span class="small muted">Click twice to verify duplicate protection!</span>
+          </div>
+          <div class="subcard mt-12">
+            <span class="klabel">CRM Generated Leads Queue</span>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Idempotency Key</th><th>Type</th><th>Follow-Up Item</th><th>Due</th><th>Coord</th></tr></thead>
+                <tbody id="crmRows"><tr><td colspan="5" class="muted small">Click "Extract" to generate leads.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-0" style="padding:14px;">
+          <h3>Step 2: Live Send-Time Safety Gate <span class="badge b-bad">Fail-Closed</span></h3>
+          <p class="small muted mt-8 mb-0">Re-checked against live HIMS <strong>at the exact moment of sending</strong> (not just at discharge approval).</p>
+          <div class="grid-2 mt-8">
+            <label class="field">Live HIMS Status at Send Time
+              <select id="liveStatus">
+                <option value="ACTIVE_DISCHARGED">ACTIVE_DISCHARGED (Safe)</option>
+                <option value="READMITTED">READMITTED (Block!)</option>
+                <option value="DECEASED">DECEASED (Hard Block!)</option>
+                <option value="DAMA_LAMA">DAMA / LAMA (Block!)</option>
+                <option value="ALREADY_BOOKED">ALREADY_BOOKED (Suppress)</option>
+              </select>
+            </label>
+            <div style="display:flex;flex-direction:column;gap:5px;justify-content:center;">
+              <label class="inline"><input type="checkbox" id="chkDnd"> DND / Outreach Opt-Out</label>
+              <label class="inline"><input type="checkbox" id="chkSens"> Sensitive Dx (suppress specialty/test)</label>
+              <label class="inline"><input type="checkbox" id="chkQuiet"> Quiet Hours (21:00–08:00)</label>
+            </div>
+          </div>
+
+          <div class="subcard soft mt-12">
+            <span class="klabel">Message Preview (WhatsApp / SMS Template)</span>
+            <div id="msgPreview" class="small mono"></div>
+          </div>
+
+          <div id="gateResult" class="mt-12"></div>
+          <div class="btn-group mt-8">
+            <button class="btn" id="btnSend" type="button">Send Reminder Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-12">
+        <span class="klabel">Live Audit Log (Idempotency &amp; Send-Time Blocks)</span>
+        <div class="audit-log" id="uc04Audit"></div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="subcard soft"><span class="klabel">Build vs. Workflow Time</span><strong>N=1 Demo:</strong> 0.5 day<br><strong>Hardening N=10:</strong> 1–1.5 days<br><strong>DLT/Meta Approval &amp; Pilot:</strong> 2–3 wks</div>
+      <div class="subcard soft"><span class="klabel">DPDP Outreach Protection</span>Never name oncology, psychiatry, HIV, or sensitive procedures in automated SMS/WhatsApp reminders.</div>
+      <div class="subcard soft"><span class="klabel">0B Gate First</span>Any unsafe flag hard-disables Send deterministically &mdash; never relying on AI politeness or human memory.</div>
+    </section>
+
+    <div id="clover-pager"></div>
+    <div id="clover-footer"></div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var esc = CloverSite.escHtml;
+      var log = function (m) { CloverSite.appendAudit("uc04Audit", m); };
+
+      // Realistic follow-ups aligned with each synthetic patient profile (modeled on Qwen4 wave schema)
+      var DATA = {
+        "UHID-DEMO-1001": [
+          { type: "OPD_REVIEW", item: "Post-natal OBG check-up", dueDays: 7, coord: "Priya" },
+          { type: "LAB", item: "CBC / Haemoglobin recheck", dueDays: 14, coord: "Priya" }
+        ],
+        "UHID-DEMO-1004": [
+          { type: "OPD_REVIEW", item: "Post-discharge surgical wound review", dueDays: 7, coord: "Karthik" },
+          { type: "RADIOLOGY", item: "Follow-up ultrasound — residual collection check", dueDays: 21, coord: "Divya" },
+          { type: "PHARMACY", item: "Adherence call — antibiotic course completion", dueDays: 3, coord: "Priya" }
+        ],
+        "UHID-DEMO-1005": [
+          { type: "OPD_REVIEW", item: "Cardiology follow-up review (suppressed if deceased)", dueDays: 7, coord: "Divya" }
+        ]
+      };
+
+      var crmLeads = {};
+
+      function loadPatientDefaults() {
+        var uhid = document.getElementById("dsSel").value;
+        var p = CloverSite.SYNTHETIC_PATIENTS.filter(function (x) { return x.uhid === uhid; })[0];
+        document.getElementById("liveStatus").value = p.status === "DECEASED" ? "DECEASED" : "ACTIVE_DISCHARGED";
+        document.getElementById("chkDnd").checked = !!p.dnd;
+        document.getElementById("chkSens").checked = !!p.sensitiveDx;
+        document.getElementById("chkQuiet").checked = false;
+        evaluateGate();
+      }
+
+      function renderCrm() {
+        var keys = Object.keys(crmLeads);
+        if (!keys.length) {
+          document.getElementById("crmRows").innerHTML = '<tr><td colspan="5" class="muted small">Click "Extract" to generate leads.</td></tr>';
+          return;
+        }
+        document.getElementById("crmRows").innerHTML = keys.map(function (k) {
+          var r = crmLeads[k];
+          return '<tr><td class="mono small">' + esc(k) + '</td><td><span class="badge b-info">' + esc(r.type) + '</span></td>' +
+            '<td class="small">' + esc(r.item) + '</td><td class="mono small">+' + r.dueDays + 'd</td><td class="small">' + esc(r.coord) + '</td></tr>';
+        }).join("");
+      }
+
+      function evaluateGate() {
+        var uhid = document.getElementById("dsSel").value;
+        var p = CloverSite.SYNTHETIC_PATIENTS.filter(function (x) { return x.uhid === uhid; })[0];
+        var st = document.getElementById("liveStatus").value;
+        var dnd = document.getElementById("chkDnd").checked;
+        var sens = document.getElementById("chkSens").checked;
+        var quiet = document.getElementById("chkQuiet").checked;
+        var first = (DATA[uhid] || [])[0];
+
+        var detail = sens
+          ? "your scheduled follow-up appointment"
+          : (first ? first.item + " (due in " + first.dueDays + " days)" : "your follow-up visit");
+        document.getElementById("msgPreview").textContent =
+          "Namaste " + p.name + ", this is a reminder from the hospital regarding " + detail +
+          ". Reply HELP or contact reception to reschedule. Reply STOP to opt out.";
+
+        var reasons = [];
+        if (st !== "ACTIVE_DISCHARGED") reasons.push("HIMS status = " + st);
+        if (dnd) reasons.push("DND / opt-out active");
+        if (quiet) reasons.push("Quiet hours (21:00–08:00)");
+
+        var btn = document.getElementById("btnSend");
+        var res = document.getElementById("gateResult");
+        if (reasons.length > 0) {
+          btn.disabled = true;
+          res.innerHTML = '<div class="subcard problem" style="padding:9px 12px;"><span class="klabel">SEND HARD-BLOCKED (0B Safety Gate)</span><span class="small">' + esc(reasons.join(" · ")) + '</span></div>';
+        } else {
+          btn.disabled = false;
+          res.innerHTML = '<div class="subcard outcome" style="padding:9px 12px;"><span class="klabel">GATE CLEAR</span><span class="small">' + (sens ? "Safe to send (sensitive diagnosis masked)." : "Safe to send via approved DLT/WhatsApp template.") + '</span></div>';
+        }
+        return reasons;
+      }
+
+      document.getElementById("btnExtract").addEventListener("click", function () {
+        var uhid = document.getElementById("dsSel").value;
+        var items = DATA[uhid] || [];
+        var added = 0, skipped = 0;
+        items.forEach(function (it, idx) {
+          var key = uhid.slice(-4) + "-" + it.type + "-" + (idx + 1);
+          if (crmLeads[key]) { skipped++; }
+          else { crmLeads[key] = it; added++; }
+        });
+        log("Extract " + uhid + ": added " + added + " CRM lead(s), skipped " + skipped + " duplicate(s) by idempotency key.");
+        renderCrm();
+      });
+
+      document.getElementById("btnSend").addEventListener("click", function () {
+        var uhid = document.getElementById("dsSel").value;
+        var reasons = evaluateGate();
+        if (reasons.length) {
+          log("BLOCKED send for " + uhid + ": " + reasons.join(", "));
+          return;
+        }
+        log("SENT synthetic reminder for " + uhid + (document.getElementById("chkSens").checked ? " [sensitive dx masked]" : "") + ".");
+      });
+
+      document.getElementById("dsSel").addEventListener("change", loadPatientDefaults);
+      ["liveStatus", "chkDnd", "chkSens", "chkQuiet"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", function () {
+          var r = evaluateGate();
+          if (r.length) log("Safety gate BLOCKED (" + document.getElementById("dsSel").value + "): " + r.join(", "));
+        });
+      });
+
+      loadPatientDefaults();
+      log("UC04 fail-closed send-time safety gate initialized.");
+    })();
+  </script>
+</body>
+</html>

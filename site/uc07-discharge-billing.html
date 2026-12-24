@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UC07 Discharge Billing Automation — Hospital AI Transformation</title>
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body data-page="uc07">
+  <div id="clover-header"></div>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-meta">
+        <span class="eyebrow">Use Case 07 &middot; Phase 1 &middot; #1 Quantified ROI Pilot</span>
+        <span class="badge b-ok">Deck Target: Ins 6h &amp; Cash 1.5h &rarr; 10m</span>
+      </div>
+      <h1>Discharge Billing Automation</h1>
+      <p class="lead">
+        Cleanse billing master data, introduce predefined packages, automate medical vs. non-medical item segregation, and detect unbilled HIMS indent leakage &mdash; using <strong>exact integer-paise deterministic arithmetic</strong> first, keeping AI narrow for initial master-data cleansing hints only.
+      </p>
+      <div class="grid-3 mt-12">
+        <div class="subcard problem"><span class="klabel">Problem (Deck)</span><ul class="small" style="margin:4px 0 0;padding-left:16px;"><li>Insurance billing TAT: <strong>6 hours</strong>; Cash TAT: <strong>1.5 hours</strong></li><li>Manual line-item entry &amp; manual med/non-med split</li><li>Limited visibility into unbilled revenue leakage</li></ul></div>
+        <div class="subcard solution"><span class="klabel">Proposed Solution</span><ul class="small" style="margin:4px 0 0;padding-left:16px;"><li>Cleansed canonical master + predefined packages</li><li>Automated payer-keyed med/non-med segregation</li><li>HIMS/OT/pharmacy indent leakage cross-check</li></ul></div>
+        <div class="subcard outcome"><span class="klabel">Expected Outcomes</span><ul class="small" style="margin:4px 0 0;padding-left:16px;"><li>Reduce billing TAT to <strong>10 min</strong> (cash &amp; insurance)</li><li>Near 100% accuracy &amp; exact rupee reconciliation</li><li>Prevent leakage &amp; speed up claim submission</li></ul></div>
+      </div>
+    </section>
+
+    <section class="demo-shell">
+      <div class="demo-head">
+        <div>
+          <span class="demo-badge">Interactive Demo</span>
+          <span class="badge b-warn" style="margin-left:6px;">Draft / Reconciled Sheet (NOT a statutory GST invoice)</span>
+        </div>
+        <span class="badge b-info mono">Rule Pack: DEMO-TPA-2026-Q4 | effective: 2026-10-01 | tariff_v2</span>
+      </div>
+
+      <div class="grid-4">
+        <label class="field">Payer Type
+          <select id="payerType">
+            <option value="INS">Insurance / TPA (Cashless)</option>
+            <option value="CASH">Cash / Self-Pay</option>
+          </select>
+        </label>
+        <label class="field">Package Definition
+          <select id="pkgSelect">
+            <option value="ND">Normal Delivery — ₹45,000</option>
+            <option value="LC">Lap Cholecystectomy — ₹78,000</option>
+            <option value="KR">Total Knee Replacement — ₹2,10,000</option>
+          </select>
+        </label>
+        <label class="field">Room Upgrade (+₹8,000/day &times; 2d)
+          <select id="roomUpgrade">
+            <option value="STD">Standard (Included in Package)</option>
+            <option value="DLX">Private Deluxe Upgrade (+₹16,000)</option>
+          </select>
+        </label>
+        <label class="field">Co-Pay (Basis Points)
+          <select id="copayBps">
+            <option value="0">0% (0 bps)</option>
+            <option value="1000">10% (1000 bps)</option>
+            <option value="2000">20% (2000 bps)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2 mt-12">
+        <div class="subcard soft">
+          <span class="klabel">Optional Add-Ons &amp; Non-Medical GST (Demo)</span>
+          <div id="addonChecks" style="display:flex;flex-direction:column;gap:6px;margin-top:6px;"></div>
+          <div class="mt-8">
+            <label class="field">Illustrative GST on Taxable Non-Medical Items
+              <select id="nonMedGstBps">
+                <option value="0">0% (Exempt Healthcare Demo)</option>
+                <option value="500">5% (500 bps Demo)</option>
+                <option value="1200">12% (1200 bps Demo)</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="subcard warn">
+          <span class="klabel">HIMS Indent Revenue-Leakage Detector</span>
+          <p class="small muted mt-8 mb-0">Cross-checks unbilled OT, nursing &amp; ward indents against the draft bill. Click to pull into draft:</p>
+          <div id="leakagePanel" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-12">
+        <div class="card mb-0" style="padding:14px;">
+          <h3 style="margin-bottom:8px;">Auto-Segregated Draft Line Items (Exact Integer Paise)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Code</th><th>Item</th><th>Class</th><th>Flag</th><th class="num">Qty</th><th class="num">Amount</th></tr>
+              </thead>
+              <tbody id="billRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card mb-0" style="padding:14px;background:var(--bg);">
+          <h3 style="margin-bottom:8px;">Reconciled Payable Summary</h3>
+          <div id="totalsBox" class="table-wrap"></div>
+          <div id="roomPropNote" class="small muted mt-8"></div>
+        </div>
+      </div>
+
+      <div class="card mt-12 mb-0" style="padding:14px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px;">
+          <h3 class="mb-0">6-Hour Insurance TAT Decomposition Waterfall</h3>
+          <span class="badge b-warn">Illustrative Synthetic Scenario &mdash; Verify Real Timestamps in N=1</span>
+        </div>
+        <p class="small muted mb-0">Illustrative synthetic decomposition &mdash; exact sum: <strong>360 min = 6h</strong> (<strong>175 min internal prep</strong> vs. <strong>185 min external TPA wait</strong>, which software alone cannot eliminate).</p>
+        <div id="waterfallBox" class="mt-8" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+
+      <div class="mt-12">
+        <span class="klabel">Live Audit Log</span>
+        <div class="audit-log" id="uc07Audit"></div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="subcard soft"><span class="klabel">Build vs. Workflow Time</span><strong>N=1 Demo:</strong> 0.5–1 day<br><strong>N=10 Hardening:</strong> 2–3 days<br><strong>Hospital Rollout:</strong> 3–6 wks (master cleanse, shadow bill, TPA check)</div>
+      <div class="subcard soft"><span class="klabel">0B Rules First</span>Exact integer-paise arithmetic (no float rounding drift!), package cap rules, payer/date-versioned med/non-med table, and indent leakage checks.</div>
+      <div class="subcard soft"><span class="klabel">Degraded Mode Guarantee</span>If AI is offline, billing keeps running 100% on deterministic CPU rules &mdash; discharges never freeze.</div>
+    </section>
+
+    <div id="clover-pager"></div>
+    <div id="clover-footer"></div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var esc = CloverSite.escHtml;
+      var fmt = CloverSite.fmtINRFromPaise;
+      var pctBps = CloverSite.pctBps;
+      var log = function (m) { CloverSite.appendAudit("uc07Audit", m); };
+
+      // Canonical package & item data (all integers in PAISE — 100 paise = ₹1; implants corrected to MED)
+      var PACKAGES = {
+        ND: {
+          name: "Normal Delivery (PKG-ND-01)", basePaise: 4500000,
+          included: [
+            { code: "MED-001", item: "Oxytocin Injection", cat: "MED", qty: 2, ratePaise: 45000 },
+            { code: "NONMED-001", item: "Delivery Gown & Hygiene Set", cat: "NONMED", qty: 1, ratePaise: 120000 },
+            { code: "MED-002", item: "IV Cannula 24G", cat: "MED", qty: 2, ratePaise: 18000 }
+          ]
+        },
+        LC: {
+          name: "Lap Cholecystectomy (PKG-LC-02)", basePaise: 7800000,
+          included: [
+            { code: "MED-010", item: "Ceftriaxone + Sulbactam IV", cat: "MED", qty: 1, ratePaise: 320000 },
+            { code: "MED-012", item: "Laparoscopic Trocar Set", cat: "MED", qty: 1, ratePaise: 850000 },
+            { code: "MED-011", item: "Diclofenac Suppository", cat: "MED", qty: 3, ratePaise: 12000 }
+          ]
+        },
+        KR: {
+          name: "Total Knee Replacement (PKG-KR-03)", basePaise: 21000000,
+          included: [
+            { code: "MED-020", item: "Cefazolin Antibiotic IV", cat: "MED", qty: 2, ratePaise: 95000 },
+            { code: "MED-021", item: "Total Knee Implant System (incl.)", cat: "MED", qty: 1, ratePaise: 4500000 },
+            { code: "NONMED-021", item: "Post-op Toiletries & Slippers", cat: "NONMED", qty: 1, ratePaise: 95000 }
+          ]
+        }
+      };
+
+      var ADDONS = [
+        { id: "imp", code: "ADD-IMP-1", item: "Extra Bone Graft / Implant", cat: "MED", qty: 1, ratePaise: 2200000 },
+        { id: "diag", code: "ADD-LAB-2", item: "Pre-Discharge Diagnostic Panel", cat: "MED", qty: 1, ratePaise: 450000 },
+        { id: "kit", code: "ADD-NM-3", item: "Attendant Toiletries & Gloves Kit", cat: "NONMED", qty: 1, ratePaise: 180000 }
+      ];
+
+      var LEAKAGE = [
+        { id: "lk1", code: "HIMS-OT-77", item: "OT Suture Kit (Unbilled Indent)", cat: "MED", qty: 1, ratePaise: 320000 },
+        { id: "lk2", code: "HIMS-NS-14", item: "Nursing Syringe & Dressing Set", cat: "MED", qty: 1, ratePaise: 45000 },
+        { id: "lk3", code: "HIMS-WD-09", item: "Extra Ward Bed Day (Census Check)", cat: "MED", qty: 1, ratePaise: 350000 }
+      ];
+
+      // Qwen4-generated 360-minute waterfall (exact integer sum verified = 360)
+      var WATERFALL = [
+        { step: "Intake & eligibility check", mins: 45, kind: "internal" },
+        { step: "Document collection & verification", mins: 60, kind: "internal" },
+        { step: "TPA pre-auth submission", mins: 30, kind: "internal" },
+        { step: "External TPA review & approval wait", mins: 185, kind: "external_tpa" },
+        { step: "Claim adjudication & cost finalization", mins: 25, kind: "internal" },
+        { step: "Invoice generation & discharge handover", mins: 15, kind: "internal" }
+      ];
+
+      var selectedAddons = {};
+      var pulledLeakage = {};
+
+      function renderControls() {
+        document.getElementById("addonChecks").innerHTML = ADDONS.map(function (a) {
+          return '<label class="inline"><input type="checkbox" data-addon="' + a.id + '"' +
+            (selectedAddons[a.id] ? " checked" : "") + '> ' + esc(a.item) +
+            ' <span class="badge ' + (a.cat === "MED" ? "b-ok" : "b-warn") + '">' + a.cat + '</span>' +
+            ' <span class="mono small">' + fmt(a.ratePaise) + '</span></label>';
+        }).join("");
+
+        document.getElementById("leakagePanel").innerHTML = LEAKAGE.map(function (l) {
+          var pulled = !!pulledLeakage[l.id];
+          return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;">' +
+            '<span><strong>' + esc(l.item) + '</strong> <span class="mono">' + fmt(l.ratePaise) + '</span></span>' +
+            '<button type="button" class="btn sm ' + (pulled ? "secondary" : "") + '" data-leak="' + l.id + '">' +
+            (pulled ? "Remove" : "Pull into Draft") + '</button></div>';
+        }).join("");
+      }
+
+      function renderWaterfall() {
+        var maxMins = 200;
+        document.getElementById("waterfallBox").innerHTML = WATERFALL.map(function (w) {
+          var pct = Math.round((w.mins * 100) / maxMins);
+          var isExt = w.kind === "external_tpa";
+          return '<div><div style="display:flex;justify-content:space-between;font-size:12.3px;margin-bottom:3px;">' +
+            '<span>' + esc(w.step) + ' <span class="badge ' + (isExt ? "b-bad" : "b-info") + '">' +
+            (isExt ? "External TPA Wait" : "Internal Prep") + '</span></span>' +
+            '<strong class="mono">' + w.mins + ' min</strong></div>' +
+            '<div class="bar-track"><div class="bar-fill ' + (isExt ? "danger" : "info") + '" style="width:' + Math.min(100, pct) + '%"></div></div></div>';
+        }).join("");
+      }
+
+      function computeBill() {
+        var payer = document.getElementById("payerType").value;
+        var pkgKey = document.getElementById("pkgSelect").value;
+        var room = document.getElementById("roomUpgrade").value;
+        var copayBps = parseInt(document.getElementById("copayBps").value, 10) || 0;
+        var gstBps = parseInt(document.getElementById("nonMedGstBps").value, 10) || 0;
+        var pkg = PACKAGES[pkgKey];
+
+        var rows = [];
+        rows.push({ code: pkgKey + "-BASE", item: pkg.name, cat: "MED", flag: "Package", qty: 1, amt: pkg.basePaise });
+        pkg.included.forEach(function (i) {
+          rows.push({ code: i.code, item: i.item, cat: i.cat, flag: "Included (₹0)", qty: i.qty, amt: 0 });
+        });
+        if (room === "DLX") {
+          rows.push({ code: "RM-DLX-2D", item: "Private Deluxe Room Upgrade Delta (2 days)", cat: "NONMED", flag: "Patient Upgrade", qty: 2, amt: 1600000 });
+        }
+        ADDONS.forEach(function (a) {
+          if (selectedAddons[a.id]) rows.push({ code: a.code, item: a.item, cat: a.cat, flag: "Add-on", qty: a.qty, amt: a.ratePaise * a.qty });
+        });
+        LEAKAGE.forEach(function (l) {
+          if (pulledLeakage[l.id]) rows.push({ code: l.code, item: l.item, cat: l.cat, flag: "Leakage Recovered", qty: l.qty, amt: l.ratePaise * l.qty });
+        });
+
+        var medTotal = 0;
+        var nonMedTotal = 0;
+        rows.forEach(function (r) {
+          if (r.cat === "MED") medTotal += r.amt;
+          else nonMedTotal += r.amt;
+        });
+
+        var gstOnNonMed = pctBps(nonMedTotal, gstBps);
+        var grandTotal = medTotal + nonMedTotal + gstOnNonMed;
+        var copayPaise = payer === "INS" ? pctBps(medTotal, copayBps) : 0;
+        var insurerPayable = payer === "INS" ? (medTotal - copayPaise) : 0;
+        var patientPayable = payer === "INS" ? (copayPaise + nonMedTotal + gstOnNonMed) : grandTotal;
+
+        // Render rows
+        document.getElementById("billRows").innerHTML = rows.map(function (r) {
+          var fBadge = r.flag === "Leakage Recovered" ? "b-bad" : (r.flag.indexOf("Included") === 0 ? "b-neutral" : "b-info");
+          return '<tr><td class="mono small">' + esc(r.code) + '</td><td>' + esc(r.item) + '</td>' +
+            '<td><span class="badge ' + (r.cat === "MED" ? "b-ok" : "b-warn") + '">' + r.cat + '</span></td>' +
+            '<td><span class="badge ' + fBadge + '">' + esc(r.flag) + '</span></td>' +
+            '<td class="num">' + r.qty + '</td><td class="num mono">' + fmt(r.amt) + '</td></tr>';
+        }).join("");
+
+        document.getElementById("totalsBox").innerHTML =
+          '<table><tbody>' +
+          '<tr><td>Medical Eligible Subtotal</td><td class="num mono">' + fmt(medTotal) + '</td></tr>' +
+          '<tr><td>Non-Medical Subtotal</td><td class="num mono">' + fmt(nonMedTotal) + '</td></tr>' +
+          '<tr><td>Demo GST on Non-Medical (' + (gstBps / 100) + '%)</td><td class="num mono">' + fmt(gstOnNonMed) + '</td></tr>' +
+          '<tr style="font-weight:800;background:var(--soft);"><td>Gross Draft Total</td><td class="num mono">' + fmt(grandTotal) + '</td></tr>' +
+          '<tr><td>Insurer / TPA Payable</td><td class="num mono" style="color:var(--info-ink);font-weight:700;">' + fmt(insurerPayable) + '</td></tr>' +
+          '<tr><td>Patient Co-Pay (' + (copayBps / 100) + '% of Med)</td><td class="num mono">' + fmt(copayPaise) + '</td></tr>' +
+          '<tr style="font-weight:800;background:var(--clover-tint);"><td>Patient Net Payable</td><td class="num mono" style="color:var(--clover-dark);">' + fmt(patientPayable) + '</td></tr>' +
+          '</tbody></table>';
+
+        var propEl = document.getElementById("roomPropNote");
+        if (payer === "INS" && room === "DLX") {
+          propEl.innerHTML = '<span class="badge b-bad">Proportionate Check</span> Upgrade delta routes to Patient Payable here; associated doctor/OT charges may also carry proportionate deduction per TPA tariff.';
+        } else {
+          propEl.textContent = payer === "INS"
+            ? "Insurance mode: Non-medical items + co-pay + GST route automatically to Patient Payable."
+            : "Cash mode: Full gross total routes to Patient Payable; integer-paise invariant holds (Insurer + Patient === Gross).";
+        }
+      }
+
+      ["payerType", "pkgSelect", "roomUpgrade", "copayBps", "nonMedGstBps"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", function () {
+          log("Rule recalc triggered by " + id + " = " + this.value);
+          computeBill();
+        });
+      });
+      document.getElementById("addonChecks").addEventListener("change", function (ev) {
+        var id = ev.target.getAttribute("data-addon");
+        if (!id) return;
+        selectedAddons[id] = ev.target.checked;
+        log("Add-on " + id + (ev.target.checked ? " added" : " removed"));
+        computeBill();
+      });
+      document.getElementById("leakagePanel").addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-leak]");
+        if (!btn) return;
+        var id = btn.getAttribute("data-leak");
+        pulledLeakage[id] = !pulledLeakage[id];
+        log("HIMS indent leakage item " + id + (pulledLeakage[id] ? " PULLED into draft" : " removed from draft"));
+        renderControls();
+        computeBill();
+      });
+
+      renderControls();
+      renderWaterfall();
+      computeBill();
+      log("Loaded DEMO-TPA-2026-Q4 integer-paise rule pack (no float math).");
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UC03 Centralised OPD Leads — Hospital AI Transformation</title>
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body data-page="uc03">
+  <div id="clover-header"></div>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-meta">
+        <span class="eyebrow">Use Case 03 &middot; Phase 1 &middot; Cleanest Integration Wedge</span>
+        <span class="badge b-info">Shivam + ProDoc &middot; Human-Reversible Dedup</span>
+      </div>
+      <h1>Centralised OPD Leads &amp; Conversion Dashboard</h1>
+      <p class="lead">
+        One central OPD lead pool for <strong>Shivam</strong> and <strong>ProDoc</strong> &mdash; every lead assigned to a named coordinator, tracked against SLA timers with automated escalations, and reconciled against a <strong>+14-day HIMS visit window</strong> (avoiding same-day conversion undercount).
+      </p>
+      <div class="grid-3 mt-12">
+        <div class="subcard problem"><span class="klabel">Problem (Deck)</span><p class="small mb-0">OPD leads from Shivam and ProDoc land in separate platforms with no single owner, causing inconsistent follow-ups and missed conversion opportunities.</p></div>
+        <div class="subcard solution"><span class="klabel">Proposed Solution</span><p class="small mb-0">Centralised queue integrating both sources with coordinator assignment, automated reminders, escalation alerts, and real-time conversion tracking.</p></div>
+        <div class="subcard outcome"><span class="klabel">Expected Outcomes</span><p class="small mb-0">Single platform for OPD leads, clear accountability, fewer missed enquiries, improved enquiry-to-appointment conversion, and live funnel visibility.</p></div>
+      </div>
+    </section>
+
+    <section class="demo-shell">
+      <div class="demo-head">
+        <div><span class="demo-badge">Interactive Demo</span> <span class="badge b-warn" style="margin-left:6px;">Illustrative Synthetic Scenario — Not Measured Hospital Data</span></div>
+        <span class="badge b-neutral">+14d HIMS Visit Reconciliation Window</span>
+      </div>
+
+      <div class="grid-4" id="funnelKpis"></div>
+
+      <div class="grid-4 mt-12">
+        <label class="field">Source
+          <select id="fSource"><option value="ALL">All Sources</option><option value="Shivam">Shivam</option><option value="ProDoc">ProDoc</option></select>
+        </label>
+        <label class="field">Coordinator
+          <select id="fCoord"><option value="ALL">All Coordinators</option><option value="Priya">Priya</option><option value="Karthik">Karthik</option><option value="Divya">Divya</option></select>
+        </label>
+        <label class="field">Status
+          <select id="fStatus"><option value="ALL">All Statuses</option><option value="New">New</option><option value="Contacted">Contacted</option><option value="Booked">Booked</option><option value="Visited">Visited (+14d)</option><option value="Escalated">SLA Escalated</option></select>
+        </label>
+        <label class="field">Search Name / Phone / Dept
+          <input type="search" id="fSearch" placeholder="e.g. 00101, OBG...">
+        </label>
+      </div>
+
+      <div class="table-wrap mt-12">
+        <table>
+          <thead><tr><th>ID</th><th>Patient &amp; Phone</th><th>Source</th><th>Dept</th><th>Coordinator</th><th>Age / SLA</th><th>Status &amp; Dedup Guard</th><th>Actions</th></tr></thead>
+          <tbody id="leadRows"></tbody>
+        </table>
+      </div>
+
+      <div class="subcard soft mt-12">
+        <h3>Test Live Lead Intake &amp; Normalization Guard</h3>
+        <div class="grid-4 mt-8">
+          <label class="field">Name<input type="text" id="newName" placeholder="e.g. Kavitha S."></label>
+          <label class="field">Phone<input type="text" id="newPhone" placeholder="+91-90000-00101"></label>
+          <label class="field">Department<select id="newDept"><option>OBG</option><option>Orthopaedics</option><option>Cardiology</option><option>General Surgery</option></select></label>
+          <label class="field">Source<select id="newSrc"><option>Shivam</option><option>ProDoc</option></select></label>
+        </div>
+        <button class="btn sm mt-8" id="btnAddLead" type="button">Add Synthetic Lead &amp; Check Dedup</button>
+      </div>
+
+      <div class="mt-12">
+        <span class="klabel">Live Audit Log (Merges, Undo, Reassignments &amp; Escalations)</span>
+        <div class="audit-log" id="uc03Audit"></div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="subcard soft"><span class="klabel">Build vs. Workflow Time</span><strong>N=1 Demo:</strong> 0.5–1 day<br><strong>Hardening N=10:</strong> 1.5–2 days<br><strong>Vendor Export &amp; Training:</strong> 2–4 wks</div>
+      <div class="subcard soft"><span class="klabel">Shared-Phone Rule</span>In India, families often share one mobile number. Calling for <strong>OBG</strong> vs. <strong>Orthopaedics</strong> MUST stay separate unless a human confirms merge.</div>
+      <div class="subcard soft"><span class="klabel">0B Dedup First</span>Phone normalization, human-reversible merge/undo, SLA timer escalations &amp; +14d HIMS match run deterministically with zero LLM tokens.</div>
+    </section>
+
+    <div id="clover-pager"></div>
+    <div id="clover-footer"></div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var esc = CloverSite.escHtml;
+      var log = function (m) { CloverSite.appendAudit("uc03Audit", m); };
+      var COORDS = ["Priya", "Karthik", "Divya"];
+
+      var leads = [
+        { id: "LD-501", name: "Meenakshi R.", phone: "+91-90000-00101", dept: "OBG", source: "Shivam", coord: "Priya", ageHrs: 0.5, status: "Booked", flag: "FAMILY_SHARED", mergedInto: null },
+        { id: "LD-502", name: "Arun R.", phone: "+91-90000-00101", dept: "Orthopaedics", source: "ProDoc", coord: "Karthik", ageHrs: 1.0, status: "New", flag: "FAMILY_SHARED", mergedInto: null },
+        { id: "LD-503", name: "Ramesh N.", phone: "+91-90000-00412", dept: "Cardiology", source: "Shivam", coord: "Divya", ageHrs: 3.4, status: "New", flag: "EXACT_DUP_PAIR", pairId: "LD-504", mergedInto: null },
+        { id: "LD-504", name: "Ramesh N.", phone: "+91-90000-00412", dept: "Cardiology", source: "ProDoc", coord: "Priya", ageHrs: 3.1, status: "Contacted", flag: "EXACT_DUP_PAIR", pairId: "LD-503", mergedInto: null },
+        { id: "LD-505", name: "Anitha M.", phone: "+91-90000-00518", dept: "General Surgery", source: "ProDoc", coord: "Karthik", ageHrs: 4.8, status: "New", flag: "SLA_OVERDUE", mergedInto: null },
+        { id: "LD-506", name: "Vijay P.", phone: "+91-90000-00622", dept: "Orthopaedics", source: "Shivam", coord: "Divya", ageHrs: 12.0, status: "Visited", flag: "", mergedInto: null }
+      ];
+      var seq = 507;
+
+      function normPhone(p) { return String(p || "").replace(/\D/g, "").slice(-10); }
+
+      function render() {
+        var active = leads.filter(function (l) { return !l.mergedInto; });
+        var contacted = active.filter(function (l) { return ["Contacted", "Booked", "Visited"].indexOf(l.status) >= 0; }).length;
+        var booked = active.filter(function (l) { return ["Booked", "Visited"].indexOf(l.status) >= 0; }).length;
+        var visited = active.filter(function (l) { return l.status === "Visited"; }).length;
+        var escalated = active.filter(function (l) { return l.status === "New" && l.ageHrs >= 2; }).length;
+
+        document.getElementById("funnelKpis").innerHTML =
+          '<div class="kpi"><div class="klabel">Active Enquiries</div><div class="val">' + active.length + '</div><div class="sub">' + (leads.length - active.length) + ' merged (reversible)</div></div>' +
+          '<div class="kpi"><div class="klabel">Contacted / Booked</div><div class="val">' + contacted + ' / ' + booked + '</div><div class="sub">Central queue ownership</div></div>' +
+          '<div class="kpi"><div class="klabel">Visited (+14d HIMS)</div><div class="val">' + visited + '</div><div class="sub">Reconciled visit window</div></div>' +
+          '<div class="kpi"><div class="klabel">SLA Escalated (&ge;2h)</div><div class="val" style="color:' + (escalated ? "var(--danger-ink)" : "var(--clover-dark)") + ';">' + escalated + '</div><div class="sub">Uncontacted &gt; 2h</div></div>';
+
+        var srcF = document.getElementById("fSource").value;
+        var cF = document.getElementById("fCoord").value;
+        var stF = document.getElementById("fStatus").value;
+        var q = document.getElementById("fSearch").value.trim().toLowerCase();
+
+        var filtered = leads.filter(function (l) {
+          if (srcF !== "ALL" && l.source !== srcF) return false;
+          if (cF !== "ALL" && l.coord !== cF) return false;
+          if (stF === "Escalated" && !(l.status === "New" && l.ageHrs >= 2 && !l.mergedInto)) return false;
+          if (stF !== "ALL" && stF !== "Escalated" && l.status !== stF) return false;
+          if (q && (l.id + " " + l.name + " " + l.phone + " " + l.dept).toLowerCase().indexOf(q) === -1) return false;
+          return true;
+        });
+
+        document.getElementById("leadRows").innerHTML = filtered.map(function (l) {
+          var isEsc = !l.mergedInto && l.status === "New" && l.ageHrs >= 2;
+          var flagHtml = "";
+          if (l.mergedInto) flagHtml = '<span class="badge b-neutral">Merged &rarr; ' + esc(l.mergedInto) + '</span>';
+          else if (l.flag === "FAMILY_SHARED") flagHtml = '<span class="badge b-warn">Shared Family Phone &mdash; Do Not Auto-Merge</span>';
+          else if (l.flag === "EXACT_DUP_PAIR" && leads.some(function (x) { return x.id === l.pairId && !x.mergedInto; })) flagHtml = '<span class="badge b-bad">Exact Duplicate?</span>';
+          if (isEsc) flagHtml += ' <span class="badge b-bad">SLA ESCALATED</span>';
+
+          var acts = "";
+          if (l.mergedInto) {
+            acts = '<button class="btn secondary sm" data-undo="' + l.id + '" type="button">Undo Merge</button>';
+          } else {
+            acts = '<div class="btn-group">' +
+              '<button class="btn secondary sm" data-next="' + l.id + '" type="button">Advance Status</button>' +
+              '<button class="btn secondary sm" data-reassign="' + l.id + '" type="button">Reassign</button>' +
+              (l.flag === "EXACT_DUP_PAIR" && l.pairId ? '<button class="btn gold sm" data-merge="' + l.id + '" type="button">Merge Dup</button>' : '') +
+              '</div>';
+          }
+
+          return '<tr style="' + (l.mergedInto ? "opacity:0.6;" : "") + '">' +
+            '<td class="mono small">' + esc(l.id) + '</td>' +
+            '<td><strong>' + esc(l.name) + '</strong><br><span class="mono small muted">' + esc(l.phone) + '</span></td>' +
+            '<td><span class="badge ' + (l.source === "Shivam" ? "b-info" : "b-ok") + '">' + esc(l.source) + '</span></td>' +
+            '<td class="small">' + esc(l.dept) + '</td>' +
+            '<td class="small"><strong>' + esc(l.coord) + '</strong></td>' +
+            '<td class="mono small">' + l.ageHrs.toFixed(1) + 'h</td>' +
+            '<td><span class="badge b-neutral">' + esc(l.status) + '</span> ' + flagHtml + '</td>' +
+            '<td>' + acts + '</td></tr>';
+        }).join("") || '<tr><td colspan="8" class="muted">No leads match current filters.</td></tr>';
+      }
+
+      document.getElementById("leadRows").addEventListener("click", function (ev) {
+        var bNext = ev.target.closest("button[data-next]");
+        if (bNext) {
+          var l = leads.filter(function (x) { return x.id === bNext.getAttribute("data-next"); })[0];
+          var order = ["New", "Contacted", "Booked", "Visited"];
+          var idx = order.indexOf(l.status);
+          l.status = order[Math.min(order.length - 1, idx + 1)];
+          log(l.id + " (" + l.name + ") moved to status " + l.status);
+          render();
+          return;
+        }
+        var bRe = ev.target.closest("button[data-reassign]");
+        if (bRe) {
+          var l2 = leads.filter(function (x) { return x.id === bRe.getAttribute("data-reassign"); })[0];
+          l2.coord = COORDS[(COORDS.indexOf(l2.coord) + 1) % COORDS.length];
+          log(l2.id + " reassigned to coordinator " + l2.coord);
+          render();
+          return;
+        }
+        var bM = ev.target.closest("button[data-merge]");
+        if (bM) {
+          var l3 = leads.filter(function (x) { return x.id === bM.getAttribute("data-merge"); })[0];
+          var other = leads.filter(function (x) { return x.id === l3.pairId && !x.mergedInto; })[0];
+          if (other) {
+            l3.mergedInto = other.id;
+            log("Human-approved merge: " + l3.id + " → " + other.id + " (reversible via Undo Merge).");
+          } else {
+            log("Cannot merge: paired record already merged.");
+          }
+          render();
+          return;
+        }
+        var bU = ev.target.closest("button[data-undo]");
+        if (bU) {
+          var l4 = leads.filter(function (x) { return x.id === bU.getAttribute("data-undo"); })[0];
+          log("UNDO merge: restored " + l4.id + " (was merged into " + l4.mergedInto + ").");
+          l4.mergedInto = null;
+          render();
+        }
+      });
+
+      document.getElementById("btnAddLead").addEventListener("click", function () {
+        var name = document.getElementById("newName").value.trim() || "Test Patient";
+        var phone = document.getElementById("newPhone").value.trim() || "+91-90000-00999";
+        var dept = document.getElementById("newDept").value;
+        var src = document.getElementById("newSrc").value;
+        var np = normPhone(phone);
+        var exact = np.length >= 7 ? leads.filter(function (x) { return !x.mergedInto && normPhone(x.phone) === np && x.dept === dept; })[0] : null;
+        var family = np.length >= 7 ? leads.filter(function (x) { return !x.mergedInto && normPhone(x.phone) === np && x.dept !== dept; })[0] : null;
+        var id = "LD-" + (seq++);
+        var flag = exact ? "EXACT_DUP_PAIR" : (family ? "FAMILY_SHARED" : "");
+        leads.unshift({ id: id, name: name, phone: phone, dept: dept, source: src, coord: COORDS[seq % 3], ageHrs: 0.1, status: "New", flag: flag, pairId: exact ? exact.id : null, mergedInto: null });
+        log("Added " + id + " (" + src + ", " + dept + ")" + (exact ? " — flagged exact duplicate of " + exact.id : (family ? " — shared family phone (kept separate!)" : "")));
+        document.getElementById("newName").value = "";
+        render();
+      });
+
+      ["fSource", "fCoord", "fStatus", "fSearch"].forEach(function (id) {
+        document.getElementById(id).addEventListener(id === "fSearch" ? "input" : "change", render);
+      });
+
+      render();
+      log("Unified Shivam + ProDoc demo queue ready (shared-phone non-merge guard active).");
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UC02 Discharge Summary Automation — Hospital AI Transformation</title>
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body data-page="uc02">
+  <div id="clover-header"></div>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-meta">
+        <span class="eyebrow">Use Case 02 &middot; Phase 2 &middot; Clinical Hub &rarr; UC04</span>
+        <span class="badge b-bad">Mandatory Doctor Sign-Off &middot; Edit-Locked</span>
+      </div>
+      <h1>Discharge Summary Automation</h1>
+      <p class="lead">
+        Consolidate structured clinical data from HIMS into standardised specialty templates with AI-assisted drafting &mdash; protected by <strong>non-digit clinical safety flags</strong>, <strong>source-line provenance</strong>, <strong>edit-lock</strong> (AI never overwrites doctor edits), and mandatory doctor sign-off that feeds <strong>UC04</strong> directly.
+      </p>
+      <div class="grid-3 mt-12">
+        <div class="subcard problem"><span class="klabel">Problem (Deck)</span><p class="small mb-0">Manual typing and free-text summaries cause prolonged TAT, inconsistent fields, administrative load, and patient discharge delays.</p></div>
+        <div class="subcard solution"><span class="klabel">Proposed Solution</span><p class="small mb-0">Auto-populate specialty templates from HIMS records + draft narrative, held pending review, edit &amp; digital approval by the treating doctor.</p></div>
+        <div class="subcard outcome"><span class="klabel">Expected Outcomes</span><p class="small mb-0">Lower summary TAT, minimal typing, consistent mandatory fields, faster delivery &amp; clean structured follow-ups for UC04.</p></div>
+      </div>
+    </section>
+
+    <section class="demo-shell">
+      <div class="demo-head">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span class="demo-badge">Interactive Demo</span>
+          <select id="caseSel" style="width:auto;">
+            <option value="c1">Meenakshi R. (UHID-DEMO-1001 · OBG)</option>
+            <option value="c2">Suresh K. (UHID-DEMO-1004 · Gen Surgery)</option>
+          </select>
+        </div>
+        <span id="statusBadge" class="badge b-warn">Status: DRAFT</span>
+      </div>
+
+      <div class="btn-group mb-0" style="margin-bottom:12px;">
+        <button class="btn secondary sm" id="btnRerunAi" type="button">Re-run AI Draft (Tests Edit-Lock)</button>
+        <button class="btn secondary sm" id="btnDmo" type="button">Send to DMO Review</button>
+        <button class="btn gold sm" id="btnReturn" type="button">Return with Note</button>
+        <button class="btn sm" id="btnApprove" type="button" disabled>Consultant Approve &amp; Lock</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="subcard soft">
+          <h3>HIMS Source Pull &amp; Safety Checklist</h3>
+          <div id="himsSource" class="small mt-8"></div>
+          <div class="mt-12">
+            <span class="klabel">Clinical &amp; OCR Safety Flags (Must Check All to Unlock Approve)</span>
+            <p class="small muted mb-0" style="margin-bottom:6px;"><em>Illustrative OCR confidence &mdash; synthetic demo.</em></p>
+            <div id="flagList" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+        </div>
+
+        <div class="card mb-0" style="padding:14px;">
+          <h3>Standardised Template <span class="badge b-neutral">Edit-Protected</span></h3>
+          <div style="display:flex;flex-direction:column;gap:9px;margin-top:8px;">
+            <label class="field">Diagnosis <span class="mono small muted">[src: HIMS.dx_final]</span>
+              <input type="text" id="fldDx">
+            </label>
+            <label class="field">Course in Hospital <span class="mono small muted">[src: HIMS.progress + AI draft]</span>
+              <textarea id="fldCourse" rows="3"></textarea>
+            </label>
+            <label class="field">Discharge Medications <span class="mono small muted">[src: Rx.order_set · verify route/freq]</span>
+              <textarea id="fldMeds" rows="2"></textarea>
+            </label>
+            <label class="field">Structured Follow-Up Advice (Feeds UC04!) <span class="mono small muted">[src: Discharge.plan]</span>
+              <textarea id="fldFu" rows="2"></textarea>
+            </label>
+          </div>
+          <div class="subcard outcome mt-12" style="padding:10px 12px;">
+            <span class="klabel">Structured Preview &rarr; UC04 CRM Hand-Off</span>
+            <div id="uc04Preview" class="small mono"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-12">
+        <span class="klabel">Live Audit Log (Provenance, Edit-Lock &amp; Sign-Off Trail)</span>
+        <div class="audit-log" id="uc02Audit"></div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="subcard soft"><span class="klabel">Build vs. Workflow Time</span><strong>N=1 Demo:</strong> 1–1.5 days<br><strong>Hardening N=10:</strong> 2–3 days<br><strong>Clinical QA:</strong> 3–5 wks (doctor review)</div>
+      <div class="subcard soft"><span class="klabel">Why Edit-Lock Matters</span>If a clinician corrects a dose or negation, automated re-runs must <strong>never</strong> silently overwrite that human edit.</div>
+      <div class="subcard soft"><span class="klabel">0B Clinical Guard</span>Exact dose/number checks + mandatory checklist for LASA drugs, allergies, laterality, route (<code>IV</code>/<code>PO</code>), and negation flips.</div>
+    </section>
+
+    <div id="clover-pager"></div>
+    <div id="clover-footer"></div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var esc = CloverSite.escHtml;
+      var log = function (m) { CloverSite.appendAudit("uc02Audit", m); };
+
+      var CASES = {
+        c1: {
+          uhid: "UHID-DEMO-1001", name: "Meenakshi R. (31F)", dept: "OBG",
+          adm: "2026-12-18", dis: "2026-12-20", labs: "Hb: 11.4 g/dL | Blood Group: O+", vitals: "BP 118/76 | HR 78 | SpO2 99%",
+          dx: "Term pregnancy — Normal vaginal delivery (live singleton)",
+          course: "Admitted in active labour; delivered healthy singleton baby uneventfully. Post-partum vitals and uterine tone remained stable for 48h.",
+          meds: "Tab. Iron + Folic Acid OD x 30 days (PO)\nTab. Calcium 500mg BD x 30 days (PO)",
+          fu: "OPD_REVIEW: Post-natal check in 7 days (OBG) | LAB: CBC recheck in 14 days"
+        },
+        c2: {
+          uhid: "UHID-DEMO-1004", name: "Suresh K. (58M)", dept: "General Surgery",
+          adm: "2026-12-17", dis: "2026-12-20", labs: "WBC: 7.8k | LFT: Normal | RBS: 132 mg/dL", vitals: "BP 126/80 | HR 74 | Afebrile",
+          dx: "Symptomatic cholelithiasis — s/p Laparoscopic Cholecystectomy",
+          course: "Underwent uncomplicated laparoscopic cholecystectomy. Tolerated soft diet on POD-1; port sites clean and dry at discharge.",
+          meds: "Tab. Cefuroxime 500mg BD x 5 days (PO)\nTab. Paracetamol 650mg TDS SOS x 3 days (PO)",
+          fu: "OPD_REVIEW: Surgical wound review in 7 days | RADIOLOGY: Follow-up USG abdomen in 21 days | PHARMACY: Antibiotic adherence call in 3 days"
+        }
+      };
+
+      var FLAGS = [
+        { id: "lasa", label: "LASA drug-name check (no handwritten look-alike confusion)" },
+        { id: "route", label: "Route & frequency verified (PO vs IV, OD/BD/TDS)" },
+        { id: "neg", label: "Negation / allergy verified (\"No known allergy\" not flipped)" },
+        { id: "lat", label: "Laterality / procedure verified against OT/labour note" },
+        { id: "rec", label: "Home vs. discharge medications reconciled" }
+      ];
+
+      var state = { caseKey: "c1", status: "DRAFT", humanEdited: false, checks: {} };
+
+      function setFieldsLocked(locked) {
+        ["fldDx", "fldCourse", "fldMeds", "fldFu"].forEach(function (id) {
+          document.getElementById(id).readOnly = locked;
+        });
+      }
+
+      function loadCase(key) {
+        var c = CASES[key];
+        state = { caseKey: key, status: "DRAFT", humanEdited: false, checks: {} };
+        document.getElementById("himsSource").innerHTML =
+          '<div><strong>' + esc(c.name) + '</strong> &middot; <span class="mono">' + esc(c.uhid) + '</span></div>' +
+          '<div>Adm: ' + esc(c.adm) + ' &rarr; Dis: ' + esc(c.dis) + ' &middot; Dept: ' + esc(c.dept) + '</div>' +
+          '<div class="mt-8"><strong>Labs:</strong> ' + esc(c.labs) + '</div>' +
+          '<div><strong>Vitals:</strong> ' + esc(c.vitals) + '</div>';
+        document.getElementById("fldDx").value = c.dx;
+        document.getElementById("fldCourse").value = c.course;
+        document.getElementById("fldMeds").value = c.meds;
+        document.getElementById("fldFu").value = c.fu;
+        setFieldsLocked(false);
+        renderFlags();
+        renderStatus();
+        renderUc04Preview();
+        log("Loaded synthetic case " + c.uhid + " (" + c.dept + ") into DRAFT.");
+      }
+
+      function renderFlags() {
+        document.getElementById("flagList").innerHTML = FLAGS.map(function (f) {
+          var dis = state.status === "LOCKED" ? " disabled" : "";
+          return '<label class="inline"><input type="checkbox" data-flag="' + f.id + '"' +
+            (state.checks[f.id] ? " checked" : "") + dis + '> ' + esc(f.label) + '</label>';
+        }).join("");
+      }
+
+      function renderStatus() {
+        var b = document.getElementById("statusBadge");
+        b.textContent = "Status: " + state.status + (state.humanEdited ? " (Doctor-Edited)" : "");
+        b.className = "badge " + (state.status === "LOCKED" ? "b-ok" : (state.status === "DMO_REVIEW" ? "b-info" : "b-warn"));
+        var allChecked = FLAGS.every(function (f) { return !!state.checks[f.id]; });
+        document.getElementById("btnApprove").disabled = !allChecked || state.status === "LOCKED";
+        document.getElementById("btnDmo").disabled = state.status === "LOCKED";
+        document.getElementById("btnReturn").disabled = state.status === "LOCKED";
+      }
+
+      function renderUc04Preview() {
+        var txt = document.getElementById("fldFu").value.trim();
+        var parts = txt ? txt.split("|").map(function (s) { return "• " + esc(s.trim()); }).join("<br>") : "None parsed";
+        document.getElementById("uc04Preview").innerHTML = parts;
+      }
+
+      ["fldDx", "fldCourse", "fldMeds", "fldFu"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", function () {
+          if (!state.humanEdited) {
+            state.humanEdited = true;
+            log("Edit-Lock ENGAGED: clinician modified " + id + ". AI re-runs can no longer overwrite.");
+          }
+          renderStatus();
+          if (id === "fldFu") renderUc04Preview();
+        });
+      });
+
+      document.getElementById("flagList").addEventListener("change", function (ev) {
+        var fid = ev.target.getAttribute("data-flag");
+        if (!fid) return;
+        state.checks[fid] = ev.target.checked;
+        log("Safety flag '" + fid + "' " + (ev.target.checked ? "VERIFIED" : "unchecked"));
+        renderStatus();
+      });
+
+      document.getElementById("btnRerunAi").addEventListener("click", function () {
+        if (state.status === "LOCKED") {
+          log("BLOCKED: Cannot re-run AI on a LOCKED doctor-signed summary.");
+          return;
+        }
+        if (state.humanEdited) {
+          log("BLOCKED by Edit-Lock: Doctor edits detected — AI re-run refused to overwrite fields.");
+          return;
+        }
+        log("AI draft refreshed cleanly from HIMS source (no human edits existed yet).");
+      });
+
+      document.getElementById("btnDmo").addEventListener("click", function () {
+        state.status = "DMO_REVIEW";
+        log("Routed summary to DMO Review queue.");
+        renderStatus();
+      });
+
+      document.getElementById("btnReturn").addEventListener("click", function () {
+        state.status = "DRAFT";
+        log("Returned to DRAFT with review note (safety flags retained for re-check).");
+        renderStatus();
+      });
+
+      document.getElementById("btnApprove").addEventListener("click", function () {
+        state.status = "LOCKED";
+        setFieldsLocked(true);
+        renderFlags();
+        renderStatus();
+        log("CONSULTANT APPROVED & LOCKED — immutable version saved; structured follow-ups pushed to UC04.");
+      });
+
+      document.getElementById("caseSel").addEventListener("change", function () { loadCase(this.value); });
+      loadCase("c1");
+    })();
+  </script>
+</body>
+</html>

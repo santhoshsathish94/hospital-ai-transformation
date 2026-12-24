@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UC05 Patient 360 — Hospital AI Transformation</title>
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body data-page="uc05">
+  <div id="clover-header"></div>
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-meta">
+        <span class="eyebrow">Use Case 05 &middot; Phase 3 &middot; Unified UHID View</span>
+        <span class="badge b-ok">Least-Privilege RBAC &middot; Omitted-DOM Masking</span>
+      </div>
+      <h1>Patient 360 &ndash; Unified Patient Journey Dashboard</h1>
+      <p class="lead">
+        One chronological view of <strong>OPD, IPD, diagnostics, pharmacy, billing, feedback &amp; follow-ups</strong> keyed on <strong>UHID</strong> &mdash; with strict role-based omission of restricted clinical text, break-glass override auditing, and guards against accidental shared-family-phone or mother&ndash;newborn merges.
+      </p>
+      <div class="grid-3 mt-12">
+        <div class="subcard problem"><span class="klabel">Problem (Deck)</span><p class="small mb-0">Patient information sits scattered across departments and systems, making a complete journey view slow and error-prone.</p></div>
+        <div class="subcard solution"><span class="klabel">Proposed Solution</span><p class="small mb-0">Integrate HIMS, CRM &amp; operational systems on UHID into one read-only timeline with strict role visibility.</p></div>
+        <div class="subcard outcome"><span class="klabel">Expected Outcomes</span><p class="small mb-0">Unified patient view, stronger coordination, personalised engagement, visible pending follow-ups &amp; better retention.</p></div>
+      </div>
+    </section>
+
+    <section class="demo-shell">
+      <div class="demo-head">
+        <div><span class="demo-badge">Interactive Demo</span> <span class="badge b-warn" style="margin-left:6px;">Demo simulation &mdash; real RBAC enforcement runs server-side</span></div>
+        <span class="badge b-neutral">UHID Authoritative Key</span>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">Select Patient (UHID)
+          <select id="pSel"></select>
+        </label>
+        <div class="field">Active Staff Role (Least-Privilege View)
+          <div class="btn-group" id="roleGroup">
+            <button class="btn sm" data-role="DOCTOR" type="button">Clinician (Doctor)</button>
+            <button class="btn secondary sm" data-role="FRONTDESK" type="button">Front Desk / Coord</button>
+            <button class="btn secondary sm" data-role="BILLING" type="button">Billing Clerk</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="linkageBanner" class="mt-12"></div>
+
+      <div class="grid-2 mt-12">
+        <div class="subcard soft" id="patientHeader"></div>
+        <div class="subcard warn" id="breakGlassBox">
+          <span class="klabel">Break-Glass Access Audit (Emergency Only)</span>
+          <div class="btn-group mt-8">
+            <input type="text" id="bgReason" placeholder="Enter emergency clinical reason..." style="flex:1;min-width:180px;">
+            <button class="btn danger sm" id="btnBreakGlass" type="button">Override &amp; Log</button>
+          </div>
+          <div class="small muted mt-8">Temporarily unlocks restricted clinical notes for this session and writes an immutable audit row.</div>
+        </div>
+      </div>
+
+      <div class="btn-group mt-12" id="catFilters">
+        <button class="btn sm" data-cat="ALL" type="button">All</button>
+        <button class="btn secondary sm" data-cat="OPD" type="button">OPD</button>
+        <button class="btn secondary sm" data-cat="IPD" type="button">IPD</button>
+        <button class="btn secondary sm" data-cat="Diagnostics" type="button">Diagnostics</button>
+        <button class="btn secondary sm" data-cat="Pharmacy" type="button">Pharmacy</button>
+        <button class="btn secondary sm" data-cat="Billing" type="button">Billing</button>
+        <button class="btn secondary sm" data-cat="Follow-Up" type="button">Follow-Up</button>
+      </div>
+
+      <div id="timelineBox" class="mt-12" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+      <div class="mt-12">
+        <span class="klabel">Access &amp; Linkage Audit Log</span>
+        <div class="audit-log" id="uc05Audit"></div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="subcard soft"><span class="klabel">Build vs. Workflow Time</span><strong>N=1 Demo:</strong> 1 day<br><strong>Hardening N=10:</strong> 2–3 days<br><strong>Cross-Dept QA &amp; Security:</strong> 3–5 wks</div>
+      <div class="subcard soft"><span class="klabel">Identity Edge Cases</span>Shared family phones, mother&ndash;newborn pairs, and unidentified/MLC &rarr; permanent UHID merges require append-only merge/unmerge logs.</div>
+      <div class="subcard soft"><span class="klabel">True Omission</span>Restricted text is <strong>never</strong> placed in hidden CSS DOM nodes; it is omitted during rendering when role lacks access.</div>
+    </section>
+
+    <div id="clover-pager"></div>
+    <div id="clover-footer"></div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      var esc = CloverSite.escHtml;
+      var log = function (m) { CloverSite.appendAudit("uc05Audit", m); };
+
+      var EVENTS = {
+        "UHID-DEMO-1001": [
+          { date: "2026-12-20", cat: "Follow-Up", title: "Post-natal OBG review scheduled (+7d)", detail: "Coordinator: Priya (CRM linked)", roles: ["DOCTOR", "FRONTDESK"] },
+          { date: "2026-12-20", cat: "Billing", title: "Draft Package Bill — Normal Delivery (₹45,000)", detail: "Cashless TPA demo; pending final gate pass", roles: ["DOCTOR", "BILLING"] },
+          { date: "2026-12-19", cat: "Pharmacy", title: "Discharge Rx issued", detail: "Iron + Folic Acid OD, Calcium BD (30d)", roles: ["DOCTOR", "BILLING"] },
+          { date: "2026-12-18", cat: "IPD", title: "Admitted to OBG Ward — Labour & Delivery", detail: "Linked newborn UHID-DEMO-1003 kept distinct", roles: ["DOCTOR", "FRONTDESK"] },
+          { date: "2026-12-10", cat: "Diagnostics", title: "ANC Ultrasound + CBC", detail: "Hb 11.4 g/dL, normal singleton scan", roles: ["DOCTOR"] }
+        ],
+        "UHID-DEMO-1002": [
+          { date: "2026-12-21", cat: "OPD", title: "Orthopaedics enquiry (ProDoc lead)", detail: "Knee pain consult requested — shared family phone with UHID-DEMO-1001", roles: ["DOCTOR", "FRONTDESK"] }
+        ],
+        "UHID-DEMO-1003": [
+          { date: "2026-12-18", cat: "IPD", title: "Newborn registration (Mother: UHID-DEMO-1001)", detail: "Distinct UHID issued — APGAR & immunisation record isolated", roles: ["DOCTOR", "FRONTDESK"] },
+          { date: "2026-12-19", cat: "Diagnostics", title: "Neonatal bilirubin screen", detail: "Within normal range — routine follow-up", roles: ["DOCTOR"] }
+        ],
+        "UHID-DEMO-1004": [
+          { date: "2026-12-20", cat: "IPD", title: "Discharged s/p Lap Cholecystectomy", detail: "RESTRICTED CLINICAL NOTE: includes sensitive secondary history [demo placeholder]", roles: ["DOCTOR"], sensitive: true },
+          { date: "2026-12-20", cat: "Billing", title: "Surgical Package Bill — ₹78,000", detail: "TPA co-pay 10% verified", roles: ["DOCTOR", "BILLING"] },
+          { date: "2026-12-20", cat: "Follow-Up", title: "USG Abdomen follow-up (+21d)", detail: "Automated CRM reminder queued", roles: ["DOCTOR", "FRONTDESK"] }
+        ],
+        "UHID-DEMO-1005": [
+          { date: "2026-12-15", cat: "IPD", title: "Episode closed — status DECEASED", detail: "Automated outreach permanently suppressed by UC04 gate", roles: ["DOCTOR", "FRONTDESK", "BILLING"] }
+        ]
+      };
+
+      var role = "DOCTOR";
+      var catFilter = "ALL";
+      var breakGlass = false;
+
+      var pSel = document.getElementById("pSel");
+      pSel.innerHTML = CloverSite.SYNTHETIC_PATIENTS.map(function (p) {
+        return '<option value="' + esc(p.uhid) + '">' + esc(p.uhid + " — " + p.name + " (" + p.dept + ")") + '</option>';
+      }).join("");
+
+      function render() {
+        var uhid = pSel.value;
+        var p = CloverSite.SYNTHETIC_PATIENTS.filter(function (x) { return x.uhid === uhid; })[0];
+        var list = (EVENTS[uhid] || []).filter(function (e) { return catFilter === "ALL" || e.cat === catFilter; });
+
+        var shared = CloverSite.SYNTHETIC_PATIENTS.filter(function (x) { return x.phone === p.phone && x.uhid !== p.uhid; });
+        var ban = document.getElementById("linkageBanner");
+        if (shared.length) {
+          ban.innerHTML = '<div class="subcard warn" style="padding:10px 12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<span class="small"><strong>Identity Guard Active:</strong> Shares phone <code class="mono">' + esc(p.phone) + '</code> with ' +
+            shared.map(function (s) { return esc(s.name + " (" + s.uhid + ")"); }).join(", ") +
+            ' &mdash; <strong>kept as DISTINCT UHIDs (no auto-merge)</strong>.</span>' +
+            '<button class="btn secondary sm" type="button" id="btnGuard">Inspect Linkage Log</button></div>';
+          document.getElementById("btnGuard").addEventListener("click", function () {
+            log("Linkage guard verified for " + uhid + ": append-only merge/unmerge log shows 0 auto-merges; MLC-to-permanent UHID requires dual sign-off.");
+          });
+        } else {
+          ban.innerHTML = "";
+        }
+
+        document.getElementById("patientHeader").innerHTML =
+          '<span class="klabel">Active Patient Spine</span>' +
+          '<strong>' + esc(p.name) + '</strong> (' + esc(p.ageSex) + ') &middot; <span class="mono small">' + esc(p.uhid) + '</span>' +
+          '<div class="small muted mt-8">Dept: ' + esc(p.dept) + ' &middot; Status: <strong>' + esc(p.status) + '</strong> &middot; Phone: ' + esc(p.phone) + '</div>' +
+          '<div class="small muted">' + esc(p.familyNote) + '</div>';
+
+        document.getElementById("timelineBox").innerHTML = list.map(function (e) {
+          var allowed = breakGlass || e.roles.indexOf(role) >= 0;
+          // TRUE OMITTED-DOM RBAC MASKING: restricted text is never written into DOM when unauthorized
+          var bodyHtml = allowed
+            ? '<div class="small">' + esc(e.detail) + '</div>'
+            : '<div class="small muted"><em>[Restricted for ' + esc(role) + ' role &mdash; omitted from payload]</em></div>';
+          return '<div class="subcard" style="padding:11px 14px;">' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<span><span class="badge b-info">' + esc(e.cat) + '</span> <strong>' + esc(e.title) + '</strong>' +
+            (e.sensitive ? ' <span class="badge b-bad">Sensitive</span>' : '') + '</span>' +
+            '<span class="mono small muted">' + esc(e.date) + '</span></div>' +
+            '<div class="mt-8">' + bodyHtml + '</div></div>';
+        }).join("") || '<div class="subcard muted small">No events match this filter.</div>';
+      }
+
+      document.getElementById("roleGroup").addEventListener("click", function (ev) {
+        var b = ev.target.closest("button[data-role]");
+        if (!b) return;
+        role = b.getAttribute("data-role");
+        breakGlass = false;
+        Array.prototype.forEach.call(this.querySelectorAll("button"), function (x) {
+          x.className = x === b ? "btn sm" : "btn secondary sm";
+        });
+        log("Role switched to " + role + " (restricted fields omitted during render).");
+        render();
+      });
+
+      document.getElementById("catFilters").addEventListener("click", function (ev) {
+        var b = ev.target.closest("button[data-cat]");
+        if (!b) return;
+        catFilter = b.getAttribute("data-cat");
+        Array.prototype.forEach.call(this.querySelectorAll("button"), function (x) {
+          x.className = x === b ? "btn sm" : "btn secondary sm";
+        });
+        render();
+      });
+
+      document.getElementById("btnBreakGlass").addEventListener("click", function () {
+        var reason = document.getElementById("bgReason").value.trim();
+        if (!reason) {
+          log("BLOCKED break-glass: emergency clinical reason is mandatory.");
+          return;
+        }
+        breakGlass = true;
+        log("BREAK-GLASS override by " + role + " on " + pSel.value + " — reason: " + reason);
+        document.getElementById("bgReason").value = "";
+        render();
+      });
+
+      pSel.addEventListener("change", function () {
+        breakGlass = false;
+        log("Viewed Patient 360 timeline for " + this.value + " as " + role);
+        render();
+      });
+
+      render();
+      log("Patient 360 ready (least-privilege omitted-DOM rendering active).");
+    })();
+  </script>
+</body>
+</html>

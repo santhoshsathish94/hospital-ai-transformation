@@ -23,6 +23,7 @@ Initial analysis and architecture repository for the **7 consolidated Hospital A
 - [`docs/ARCHITECTURE_DRAFT.md`](docs/ARCHITECTURE_DRAFT.md) — Initial Clover-aligned layered architecture draft (unvalidated hypothesis until Context gaps are closed).
 - [`docs/REQUIREMENTS_TIMELINE_COST.md`](docs/REQUIREMENTS_TIMELINE_COST.md) — System/AI plan requirements, build vs. hospital workflow timeline per UC, Context Lock checklist, and 12-month INR cost scenarios.
 - [`docs/hospital-requirements-timeline-cost.html`](docs/hospital-requirements-timeline-cost.html) — Print-ready light-Clover executive brief (PDF-friendly) for hospital leadership.
+- [`site/index.html`](site/index.html) — Complete offline-ready, light-Clover interactive demo site with **one dedicated explainer + working synthetic demo page per use case** (`uc01-mrd.html` … `uc07-discharge-billing.html` + `executive-brief.html`). Zero external CDNs; works via `file://` or hospital LAN.
 - [`TODO.md`](TODO.md) — Ordered next steps gated by Human Direction.
 - [`GROWTH.md`](GROWTH.md) — Growth Triad log (`Attempted / Worked / Did Not Work`).
 
