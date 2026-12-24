@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Node
+node_modules/
+dist/
+build/
+
+# Env & secrets
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# Patient / Hospital sensitive data (NEVER commit PHI/PII or real exports)
+data/raw/
+data/phi/
+data/exports/
+*.csv
+*.xlsx
+*.xls
+*.pdf
+*.dcm
+
+# Keep synthetic/sample fixtures explicitly allowed if placed under tests/fixtures/
+!tests/fixtures/*.csv
+!tests/fixtures/*.json
+
+# Local DBs & runtime state
+*.db
+*.sqlite
+*.sqlite3
+*.log
+tmp/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
