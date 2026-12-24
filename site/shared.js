@@ -184,12 +184,12 @@
       }).join("");
 
       headerHost.innerHTML =
-        '<div class="demo-strip">SYNTHETIC DEMO MODE &mdash; 100% fictional placeholder records (no real PHI). Illustrative scenarios, not measured hospital data. Offline LAN-ready.</div>' +
         '<header class="topbar"><div class="topbar-inner">' +
-        '<a class="brand-link" href="index.html">' + CLOVER_SVG + '<span>Hospital AI Transformation</span></a>' +
-        '<nav class="nav-pills" aria-label="Use Case Pages">' + pills + "</nav>" +
+        '<a class="brand-link" href="index.html">' + CLOVER_SVG + '<span>Hospital AI</span></a>' +
+        '<nav class="nav-pills" aria-label="Main Navigation">' + pills + "</nav>" +
         '<div class="top-actions no-print"><button class="btn secondary sm" type="button" onclick="window.print()">Print / PDF</button></div>' +
-        "</div></header>";
+        "</div></header>" +
+        '<div class="demo-strip">SYNTHETIC DEMO &mdash; Fictional placeholder records only (no real patient PHI). Illustrative scenarios, not measured hospital data.</div>';
     }
 
     const pagerHost = document.getElementById("clover-pager");
