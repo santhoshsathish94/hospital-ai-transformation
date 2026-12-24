@@ -25,7 +25,9 @@
       </div>
     </section>
 
-    <section class="demo-shell">
+    <div id="apple-story"></div>
+
+    <section class="demo-shell" id="hands-on-demo">
       <div class="demo-head">
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
           <span class="demo-badge">Interactive Demo</span>
@@ -231,6 +233,15 @@
       });
 
       document.getElementById("caseSel").addEventListener("change", function () { loadCase(this.value); });
+      CloverSite.mountStory("apple-story", {
+        analogy: "Think of it like a chef's recipe card that fills itself — then the chef tastes and signs.",
+        oneLiner: "Instead of re-typing patient details from scratch while the family waits, the system neatly drafts the summary from hospital records — and waits for the doctor to check, edit, and lock it.",
+        steps: [
+          { tag: "1 · Today", title: "Slow typing delays exit", text: "Staff manually copy labs, medicines & notes into a document after every stay while beds stay occupied.", caption: "Step 1 of 3 — Today: Manual typing causes long waits, inconsistent summaries, and stressed staff.", svg: '<svg viewBox="0 0 240 84"><rect x="26" y="16" width="60" height="54" rx="5" fill="#fff" stroke="#8f2d1e" stroke-width="2"/><line x1="36" y1="30" x2="76" y2="30" stroke="#ebc2bc" stroke-width="3"/><line x1="36" y1="40" x2="70" y2="40" stroke="#ebc2bc" stroke-width="3"/><line x1="36" y1="50" x2="62" y2="50" stroke="#ebc2bc" stroke-width="3"/><circle cx="164" cy="43" r="22" fill="#fff3f1" stroke="#8f2d1e" stroke-width="2"/><line x1="164" y1="43" x2="164" y2="29" stroke="#8f2d1e" stroke-width="2.5"/><line x1="164" y1="43" x2="177" y2="47" stroke="#8f2d1e" stroke-width="2.5"/></svg>' },
+          { tag: "2 · How It Works", title: "Auto-draft + Safety Checks", text: "Facts pour from hospital records into one clean template. A checklist flags allergies, doses & look-alike drugs.", caption: "Step 2 of 3 — How It Works: AI helps write the rough draft, but the doctor keeps full control — AI can never overwrite a doctor's edit.", svg: '<svg viewBox="0 0 240 84"><rect x="22" y="18" width="52" height="48" rx="6" fill="#eef4fc" stroke="#1e4b85" stroke-width="2"/><text x="48" y="46" text-anchor="middle" font-size="10" font-weight="800" fill="#1e4b85">HIMS</text><path d="M82 42 L112 42" stroke="#1e4b85" stroke-width="3"/><polygon points="112,36 124,42 112,48" fill="#1e4b85"/><rect x="130" y="14" width="88" height="56" rx="6" fill="#fff" stroke="#1b5e46" stroke-width="2"/><text x="142" y="34" font-size="10" font-weight="700" fill="#1b5e46">&#9745; Dose OK</text><text x="142" y="48" font-size="10" font-weight="700" fill="#1b5e46">&#9745; Allergy OK</text><text x="142" y="62" font-size="10" font-weight="700" fill="#1e4b85">&#9998; Edit-Lock</text></svg>' },
+          { tag: "3 · Result", title: "Doctor signs & unlocks next step", text: "Once signed, the summary locks safely — and automatically sends follow-up dates to the care team.", caption: "Step 3 of 3 — Result: Faster, cleaner summaries with mandatory doctor sign-off — feeding UC04 follow-ups directly!", svg: '<svg viewBox="0 0 240 84"><rect x="44" y="14" width="152" height="56" rx="8" fill="#e6f2ec" stroke="#1b5e46" stroke-width="2"/><text x="120" y="37" text-anchor="middle" font-size="12" font-weight="800" fill="#124030">&#10003; SIGNED &amp; LOCKED</text><text x="120" y="55" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1b5e46">Follow-ups sent to CRM (UC04) &rarr;</text></svg>' }
+        ]
+      });
       loadCase("c1");
     })();
   </script>

@@ -75,3 +75,15 @@ Track every cycle honestly using **Attempted / Worked / Did Not Work** — never
   - Initial `N = 1` full-page HTML prompt returned HTTP 500 because the shared server's per-slot context limit (`slot_stride = 1024` tokens) plus auto-recalled memory-db context overflowed `1024` tokens; passing `memory: false` dropped prompt size down to ~90–447 tokens for compact JSON slices.
   - `4` of `11` wave slices truncated at `1024` tokens and `1` returned HTTP 500; also noticed raw model outputs occasionally misclassified implants as `NONMED`, misused `0B` as "zero-budget", or inserted unverified ratios (`2–3 revisions per 100`) — all corrected deterministically before inclusion.
   - Node.js is not in local Windows PATH, so JS/DOM verification ran via PowerShell static checks + live browser QA instead of `node --check`.
+
+---
+
+## Entry 006 — Apple-Simple Visual Stories & GitHub Pages Hosting (`2026-12-24`)
+
+- **Attempted:**
+  - Based on Human Architect feedback (*"explain each use case simply like gravity using an apple"* + host on GitHub Pages), added a shared `mountStory()` 3-panel inline SVG story + 10-second animated walkthrough (`Today → How It Works → Result`) to every page (`uc01`–`uc07`), simplified `index.html` cards with those everyday analogies, added a `Cost & Plan` nav pill and back-link on `executive-brief.html`.
+  - Added `.github/workflows/pages.yml` and `site/.nojekyll` to publish `site/` cleanly via GitHub Pages (leaving internal notes/docs out of the hosted site root).
+- **Worked:**
+  - `0B` static verifier passed `8/8` pages, `shared.js` braces balanced (`55/55`), and leak scan returned `0` hits across the entire repository.
+- **Did Not Work / Not Verified:**
+  - Note: GitHub Pages URL will serve only the `site/` folder publicly — verify live deployment & interactive story walkthrough visually after GitHub Actions finishes.

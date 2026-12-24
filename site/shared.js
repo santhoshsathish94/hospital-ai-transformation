@@ -9,7 +9,8 @@
     { id: "uc04", href: "uc04-ipd-to-op.html", label: "04 IPD→OP" },
     { id: "uc05", href: "uc05-patient-360.html", label: "05 Patient 360" },
     { id: "uc06", href: "uc06-ops-intelligence.html", label: "06 Ops AI" },
-    { id: "uc07", href: "uc07-discharge-billing.html", label: "07 Billing" }
+    { id: "uc07", href: "uc07-discharge-billing.html", label: "07 Billing" },
+    { id: "brief", href: "executive-brief.html", label: "Cost & Plan" }
   ];
 
   // Single-source-of-truth synthetic demo fixtures (100% fictional, zero real PHI)
@@ -210,6 +211,83 @@
     }
   }
 
+  // Reusable "Apple-Simple" 3-step visual story + 10-second auto-walkthrough
+  function mountStory(containerId, cfg) {
+    var host = document.getElementById(containerId);
+    if (!host || !cfg || !cfg.steps || cfg.steps.length !== 3) return;
+    var active = 0;
+    var timer = null;
+
+    var cardsHtml = cfg.steps.map(function (st, i) {
+      var cls = "story-step s" + (i + 1) + (i === 0 ? " active" : "");
+      return '<div class="' + cls + '" data-sidx="' + i + '" role="button" tabindex="0">' +
+        '<span class="step-num">' + escHtml(st.tag) + '</span>' +
+        st.svg +
+        '<strong>' + escHtml(st.title) + '</strong>' +
+        '<p>' + escHtml(st.text) + '</p></div>';
+    }).join("");
+
+    host.innerHTML =
+      '<section class="story-card" aria-label="Simple Everyday Explanation">' +
+      '<div class="story-head">' +
+      '<span class="apple-pill">&#127822; Explained Simply (No Jargon)</span>' +
+      '<div class="btn-group no-print">' +
+      '<button class="btn sm" type="button" data-play="1">&#9654; Watch 10-Second Walkthrough</button>' +
+      '<a class="btn secondary sm" href="#hands-on-demo">Jump to Interactive Demo &darr;</a>' +
+      '</div></div>' +
+      '<h2 class="story-analogy">' + escHtml(cfg.analogy) + '</h2>' +
+      '<p class="story-sub">' + escHtml(cfg.oneLiner) + '</p>' +
+      '<div class="story-steps">' + cardsHtml + '</div>' +
+      '<div class="story-caption" id="' + escHtml(containerId) + '-cap">' + escHtml(cfg.steps[0].caption) + '</div>' +
+      '</section>';
+
+    var cap = document.getElementById(containerId + "-cap");
+    var stepEls = host.querySelectorAll(".story-step");
+    var playBtn = host.querySelector("button[data-play]");
+
+    function setStep(idx) {
+      active = idx;
+      for (var i = 0; i < stepEls.length; i++) {
+        stepEls[i].classList.toggle("active", i === idx);
+      }
+      if (cap) cap.textContent = cfg.steps[idx].caption;
+    }
+
+    function stopPlay() {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (playBtn) playBtn.innerHTML = "&#9654; Watch 10-Second Walkthrough";
+    }
+
+    for (var i = 0; i < stepEls.length; i++) {
+      (function (idx) {
+        stepEls[idx].addEventListener("click", function () { stopPlay(); setStep(idx); });
+        stepEls[idx].addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); stopPlay(); setStep(idx); }
+        });
+      })(i);
+    }
+
+    if (playBtn) {
+      playBtn.addEventListener("click", function () {
+        if (timer) { stopPlay(); return; }
+        setStep(0);
+        playBtn.innerHTML = "&#9208; Playing Step 1 of 3...";
+        var n = 1;
+        timer = setInterval(function () {
+          if (n >= 3) {
+            stopPlay();
+            setStep(2);
+            playBtn.innerHTML = "&#8635; Replay Walkthrough";
+            return;
+          }
+          setStep(n);
+          playBtn.innerHTML = "&#9208; Playing Step " + (n + 1) + " of 3...";
+          n++;
+        }, 3200);
+      });
+    }
+  }
+
   window.CloverSite = {
     NAV_ITEMS: NAV_ITEMS,
     SYNTHETIC_PATIENTS: SYNTHETIC_PATIENTS,
@@ -220,6 +298,7 @@
     safeGet: safeGet,
     safeSet: safeSet,
     appendAudit: appendAudit,
+    mountStory: mountStory,
     nowTime: nowTime,
     CLOVER_SVG: CLOVER_SVG
   };

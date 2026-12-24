@@ -25,7 +25,9 @@
       </div>
     </section>
 
-    <section class="demo-shell">
+    <div id="apple-story"></div>
+
+    <section class="demo-shell" id="hands-on-demo">
       <div class="demo-head">
         <div>
           <span class="demo-badge">Interactive Demo</span>
@@ -312,6 +314,15 @@
       renderControls();
       renderWaterfall();
       computeBill();
+      CloverSite.mountStory("apple-story", {
+        analogy: "Think of it like a supermarket barcode scanner instead of typing every grocery item by hand.",
+        oneLiner: "Instead of billing clerks spending 6 hours (insurance) or 1.5 hours (cash) typing items and sorting medical vs. non-medical by hand, scanning one package fills the draft cleanly — and flags anything used in OT that was forgotten.",
+        steps: [
+          { tag: "1 · Today", title: "Typing every item by hand", text: "Clerks spend 6h (insurance) / 1.5h (cash) entering lines, splitting items & risking missed OT charges.", caption: "Step 1 of 3 — Today: Long discharge waits, stressed families, manual arithmetic slips, and unbilled items slipping through.", svg: '<svg viewBox="0 0 240 84"><rect x="26" y="16" width="84" height="54" rx="5" fill="#fff3f1" stroke="#8f2d1e" stroke-width="2"/><text x="68" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#8f2d1e">6 HOURS</text><text x="68" y="48" text-anchor="middle" font-size="8.5" fill="#8f2d1e">Insurance Bill</text><text x="68" y="61" text-anchor="middle" font-size="8" fill="#8f2d1e">(Cash: 1.5 hrs)</text><line x1="128" y1="24" x2="206" y2="24" stroke="#ebc2bc" stroke-width="4"/><line x1="128" y1="38" x2="196" y2="38" stroke="#ebc2bc" stroke-width="4"/><line x1="128" y1="52" x2="210" y2="52" stroke="#ebc2bc" stroke-width="4"/><line x1="128" y1="64" x2="184" y2="64" stroke="#ebc2bc" stroke-width="4"/></svg>' },
+          { tag: "2 · How It Works", title: "Scan package + catch misses", text: "Pick one Package → standard items fill automatically, medical & non-medical split cleanly, and missed OT items pop up.", caption: "Step 2 of 3 — How It Works: Exact rupee-and-paise rules do the math (zero AI guessing!). External insurer wait is shown honestly as separate.", svg: '<svg viewBox="0 0 240 84"><rect x="30" y="16" width="76" height="52" rx="6" fill="#eef4fc" stroke="#1e4b85" stroke-width="2"/><rect x="40" y="26" width="4" height="28" fill="#1e4b85"/><rect x="48" y="26" width="2" height="28" fill="#1e4b85"/><rect x="54" y="26" width="5" height="28" fill="#1e4b85"/><rect x="63" y="26" width="2" height="28" fill="#1e4b85"/><rect x="69" y="26" width="6" height="28" fill="#1e4b85"/><rect x="80" y="26" width="3" height="28" fill="#1e4b85"/><rect x="88" y="26" width="6" height="28" fill="#1e4b85"/><path d="M114 42 L138 42" stroke="#1b5e46" stroke-width="3"/><polygon points="138,36 150,42 138,48" fill="#1b5e46"/><rect x="156" y="16" width="58" height="22" rx="6" fill="#e6f2ec" stroke="#1b5e46"/><text x="185" y="31" text-anchor="middle" font-size="9.5" font-weight="800" fill="#124030">MED</text><rect x="156" y="46" width="58" height="22" rx="6" fill="#fcf4df" stroke="#c9972e"/><text x="185" y="61" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7a5810">NON-MED</text></svg>' },
+          { tag: "3 · Result", title: "Target: 10-min bill prep", text: "Clean draft bill ready fast, Insurer vs. Patient split clear, and zero missed OT items.", caption: "Step 3 of 3 — Result: Try switching Cash vs. Insurance, adding a Room Upgrade, or pulling an unbilled OT kit below!", svg: '<svg viewBox="0 0 240 84"><rect x="34" y="14" width="172" height="56" rx="10" fill="#e6f2ec" stroke="#1b5e46" stroke-width="2"/><text x="120" y="39" text-anchor="middle" font-size="14" font-weight="800" fill="#124030">10 MIN TARGET</text><text x="120" y="57" text-anchor="middle" font-size="9.5" fill="#1b5e46">Exact Total &middot; Zero Leakage</text></svg>' }
+        ]
+      });
       log("Loaded DEMO-TPA-2026-Q4 integer-paise rule pack (no float math).");
     })();
   </script>

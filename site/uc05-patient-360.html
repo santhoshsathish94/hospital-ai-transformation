@@ -25,7 +25,9 @@
       </div>
     </section>
 
-    <section class="demo-shell">
+    <div id="apple-story"></div>
+
+    <section class="demo-shell" id="hands-on-demo">
       <div class="demo-head">
         <div><span class="demo-badge">Interactive Demo</span> <span class="badge b-warn" style="margin-left:6px;">Demo simulation &mdash; real RBAC enforcement runs server-side</span></div>
         <span class="badge b-neutral">UHID Authoritative Key</span>
@@ -209,6 +211,15 @@
       });
 
       render();
+      CloverSite.mountStory("apple-story", {
+        analogy: "Think of it like ONE passport with every stamp instead of carrying 7 loose tickets.",
+        oneLiner: "Enter one UHID and see the full patient journey in one timeline — while each staff member only sees the stamps their job allows.",
+        steps: [
+          { tag: "1 · Today", title: "7 loose tickets across rooms", text: "Reception, Lab, Pharmacy, Ward & Billing each live in separate screens. Nobody sees the full picture.", caption: "Step 1 of 3 — Today: Staff waste time switching apps and repeating questions the patient already answered.", svg: '<svg viewBox="0 0 240 84"><rect x="18" y="16" width="52" height="24" rx="4" fill="#fff3f1" stroke="#8f2d1e"/><text x="44" y="32" text-anchor="middle" font-size="9" font-weight="700" fill="#8f2d1e">OPD</text><rect x="86" y="44" width="52" height="24" rx="4" fill="#fff3f1" stroke="#8f2d1e"/><text x="112" y="60" text-anchor="middle" font-size="9" font-weight="700" fill="#8f2d1e">LAB</text><rect x="156" y="18" width="60" height="24" rx="4" fill="#fff3f1" stroke="#8f2d1e"/><text x="186" y="34" text-anchor="middle" font-size="9" font-weight="700" fill="#8f2d1e">BILLING</text><rect x="158" y="48" width="56" height="22" rx="4" fill="#fff3f1" stroke="#8f2d1e"/><text x="186" y="63" text-anchor="middle" font-size="9" font-weight="700" fill="#8f2d1e">CRM</text></svg>' },
+          { tag: "2 · How It Works", title: "One UHID stitches the story", text: "All records line up chronologically under one UHID — keeping family phones and newborn babies strictly separate.", caption: "Step 2 of 3 — How It Works: Same phone number never blindly merges two people — mother & baby stay two distinct passports.", svg: '<svg viewBox="0 0 240 84"><rect x="34" y="16" width="172" height="52" rx="8" fill="#eef4fc" stroke="#1e4b85" stroke-width="2"/><text x="120" y="35" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1e4b85">UHID PASSPORT</text><text x="120" y="54" text-anchor="middle" font-size="9.5" fill="#4b5c52">OPD &middot; IPD &middot; Labs &middot; Rx &middot; Bill &middot; CRM</text></svg>' },
+          { tag: "3 · Result", title: "Right view, private by design", text: "Doctors see medical notes; front desk sees bookings; billing sees charges — restricted details are hidden completely.", caption: "Step 3 of 3 — Result: Try switching Doctor vs. Front Desk below to watch private clinical notes disappear immediately!", svg: '<svg viewBox="0 0 240 84"><rect x="26" y="18" width="88" height="48" rx="7" fill="#e6f2ec" stroke="#1b5e46" stroke-width="2"/><text x="70" y="39" text-anchor="middle" font-size="9.5" font-weight="800" fill="#124030">DOCTOR</text><text x="70" y="54" text-anchor="middle" font-size="8.5" fill="#1b5e46">Full Clinical</text><rect x="128" y="18" width="88" height="48" rx="7" fill="#fcf4df" stroke="#c9972e" stroke-width="2"/><text x="172" y="39" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7a5810">FRONT DESK</text><text x="172" y="54" text-anchor="middle" font-size="8.5" fill="#7a5810">Notes Hidden</text></svg>' }
+        ]
+      });
       log("Patient 360 ready (least-privilege omitted-DOM rendering active).");
     })();
   </script>

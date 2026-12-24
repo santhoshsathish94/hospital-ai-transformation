@@ -25,7 +25,9 @@
       </div>
     </section>
 
-    <section class="demo-shell">
+    <div id="apple-story"></div>
+
+    <section class="demo-shell" id="hands-on-demo">
       <div class="demo-head">
         <div><span class="demo-badge">Interactive Demo</span> <span class="badge b-warn" style="margin-left:6px;">Illustrative Synthetic Scenario — Not Measured Hospital Data</span></div>
         <label class="inline">Data Freshness:
@@ -214,6 +216,15 @@
       });
 
       render();
+      CloverSite.mountStory("apple-story", {
+        analogy: "Think of it like a car dashboard instead of guessing fuel from last week's notebook.",
+        oneLiner: "Instead of waiting for manual spreadsheets after beds are already full, leaders see live occupancy, alerts, and honest 'how fresh is this data?' warnings.",
+        steps: [
+          { tag: "1 · Today", title: "Driving with yesterday's map", text: "Staff stitch Excel sheets manually every week. Bottlenecks show up only after patients are stuck waiting.", caption: "Step 1 of 3 — Today: Decisions happen late using stale, hand-compiled reports.", svg: '<svg viewBox="0 0 240 84"><rect x="44" y="14" width="152" height="56" rx="6" fill="#fff3f1" stroke="#8f2d1e" stroke-width="2"/><text x="120" y="36" text-anchor="middle" font-size="10.5" font-weight="800" fill="#8f2d1e">OLD EXCEL REPORT</text><text x="120" y="54" text-anchor="middle" font-size="9.5" fill="#8f2d1e">18 hrs stale &middot; manual</text></svg>' },
+          { tag: "2 · How It Works", title: "Live gauges + freshness badge", text: "Clean data from billing, CRM & wards feeds trend lines, warning limits & a freshness check.", caption: "Step 2 of 3 — How It Works: If an export stops updating, a bright red badge warns leaders NOT to trust it as live.", svg: '<svg viewBox="0 0 240 84"><path d="M55 62 A 65 65 0 0 1 185 62" fill="none" stroke="#ddd6c6" stroke-width="10"/><path d="M55 62 A 65 65 0 0 1 155 18" fill="none" stroke="#1b5e46" stroke-width="10"/><path d="M155 18 A 65 65 0 0 1 185 62" fill="none" stroke="#8f2d1e" stroke-width="10"/><line x1="120" y1="62" x2="158" y2="28" stroke="#132018" stroke-width="3"/><circle cx="120" cy="62" r="5" fill="#132018"/></svg>' },
+          { tag: "3 · Result", title: "Early warning, safe answers", text: "Leaders act before beds overflow — and the Q&A box blocks sneaky requests asking for private patient details.", caption: "Step 3 of 3 — Result: Try typing 'SELECT * FROM patients' below to see the safety block in action!", svg: '<svg viewBox="0 0 240 84"><rect x="30" y="18" width="180" height="48" rx="8" fill="#e6f2ec" stroke="#1b5e46" stroke-width="2"/><text x="120" y="39" text-anchor="middle" font-size="10.5" font-weight="800" fill="#124030">Bed Breach Alert: OBG 92%</text><text x="120" y="55" text-anchor="middle" font-size="9" fill="#1b5e46">Action: Speed up discharges (UC02/07)</text></svg>' }
+        ]
+      });
       log("Ops Intelligence demo loaded (allowlisted KPI guard + freshness banner active).");
     })();
   </script>
